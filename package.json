@@ -1,0 +1,11 @@
+{
+  "name": "across-the-stars",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Our Little New Year: an interactive 3D gift for two people under one sky.",
+  "type": "module",
+  "scripts": {
+    "start": "node serve.mjs",
+    "photos": "node scripts/sync-memories.mjs"
+  }
+}

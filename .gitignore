@@ -1,0 +1,31 @@
+# macOS and editors
+.DS_Store
+.idea/
+.vscode/
+*.swp
+
+# secrets and environment files
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+credentials*.json
+
+# dependencies, logs and temporary files
+node_modules/
+*.log
+*.tmp
+*.part
+tmp/
+.cache/
+
+# original photos and videos never belong here (they live outside the project)
+/book/
+*.heic
+*.HEIC
+*.mov
+*.MOV
+
+# personal photos and videos made for the scrapbook: kept out unless deliberately included
+/assets/photos/memories/

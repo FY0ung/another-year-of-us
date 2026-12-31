@@ -1,0 +1,413 @@
+{
+  "note": "Which source file became which copy. Kept by scripts/sync-memories.mjs.",
+  "photos": {
+    "25_12_68(1).JPG": {
+      "date": "2025-12-25",
+      "index": 1,
+      "memory": "2025-12-25-back-in-thailand",
+      "out": "2025-12-25-01",
+      "w": 1500,
+      "h": 2000,
+      "sha256": "f0e0dcd251a1d63d6b59ceafb9fc4b5e740c54a124b6ed9fa64183991eaca2b6",
+      "type": "image"
+    },
+    "25_12_68(2).JPG": {
+      "date": "2025-12-25",
+      "index": 2,
+      "memory": "2025-12-25-back-in-thailand",
+      "out": "2025-12-25-02",
+      "w": 1500,
+      "h": 2000,
+      "sha256": "73781dc29c05b8e34785c7583d7010da1509db0892fa315905217e4e06e97e19",
+      "type": "image"
+    },
+    "25_12_68(3).JPG": {
+      "date": "2025-12-25",
+      "index": 3,
+      "memory": "2025-12-25-back-in-thailand",
+      "out": "2025-12-25-03",
+      "w": 1500,
+      "h": 2000,
+      "sha256": "5785dddbcb1925f140a27b10fe3391d1283946c43f1521053718f3b8bfae86dc",
+      "type": "image"
+    },
+    "29_12_68(1).JPG": {
+      "date": "2025-12-29",
+      "index": 1,
+      "memory": "2025-12-29-ngong-ping",
+      "out": "2025-12-29-01",
+      "w": 1500,
+      "h": 2000,
+      "sha256": "8de45058cae056d997e1a3b51666cb7d68885c0d1f614756210fb45866d89713",
+      "type": "image"
+    },
+    "29_12_68(2).HEIC": {
+      "date": "2025-12-29",
+      "index": 2,
+      "memory": "2025-12-29-ngong-ping",
+      "out": "2025-12-29-02",
+      "w": 1500,
+      "h": 2000,
+      "sha256": "4ee0652cd2aeccfaf4ffa2f248436cf9e39280f78cc4a1f4110d8786259679fd",
+      "type": "image"
+    },
+    "29_12_68(3).JPG": {
+      "date": "2025-12-29",
+      "index": 3,
+      "memory": "2025-12-29-ngong-ping",
+      "out": "2025-12-29-03",
+      "w": 1500,
+      "h": 2000,
+      "sha256": "6b8ee8dbe6b9ec9cdc0c7c2b91e27a4449483e61bc48d6b1bf72182b4ee8ff72",
+      "type": "image"
+    },
+    "30_12_68(1).JPG": {
+      "date": "2025-12-30",
+      "index": 1,
+      "memory": "2025-12-30-waterfront",
+      "out": "2025-12-30-01",
+      "w": 1494,
+      "h": 2000,
+      "sha256": "137e193ee89441b095f260b1d3c0ec4eb8f07a7e09779e4c9576a1253afbb412",
+      "type": "image"
+    },
+    "30_12_68(2).JPG": {
+      "date": "2025-12-30",
+      "index": 2,
+      "memory": "2025-12-30-waterfront",
+      "out": "2025-12-30-02",
+      "w": 1500,
+      "h": 2000,
+      "sha256": "ba95f15ce48bec78598da16e38da6a8270a9f6baf4de36be3d41606ccc23c4b3",
+      "type": "image"
+    },
+    "30_12_68(3).JPG": {
+      "date": "2025-12-30",
+      "index": 3,
+      "memory": "2025-12-30-waterfront",
+      "out": "2025-12-30-03",
+      "w": 1343,
+      "h": 2000,
+      "sha256": "618c94d8d0c99df2b564c361fa84a7a5fbe963281f7707bcd6b803f3e6734059",
+      "type": "image"
+    },
+    "31_12_68(1).JPG": {
+      "date": "2025-12-31",
+      "index": 1,
+      "memory": "2025-12-31-disneyland-countdown",
+      "out": "2025-12-31-01",
+      "w": 1600,
+      "h": 2000,
+      "sha256": "68cf8fc528104928194837f8a4ff84ccb4a40c9b56a216ca49d14145486e8bbf",
+      "type": "image"
+    },
+    "31_12_68(2).JPG": {
+      "date": "2025-12-31",
+      "index": 2,
+      "memory": "2025-12-31-disneyland-countdown",
+      "out": "2025-12-31-02",
+      "w": 1500,
+      "h": 2000,
+      "sha256": "2ce10d672c5671bb25351e38b6323c98736181cbdf36c02740fc3a26dfb9585e",
+      "type": "image"
+    },
+    "31_12_68(3).JPG": {
+      "date": "2025-12-31",
+      "index": 3,
+      "memory": "2025-12-31-disneyland-countdown",
+      "out": "2025-12-31-03",
+      "w": 1500,
+      "h": 2000,
+      "sha256": "1a7ffbcf3dea5433fb733f777d2329bd0782b369285297935fe4131e5b356433",
+      "type": "image"
+    },
+    "01_01_69(1).HEIC": {
+      "date": "2026-01-01",
+      "index": 1,
+      "memory": "2026-01-01-back-to-thailand",
+      "out": "2026-01-01-01",
+      "w": 1500,
+      "h": 2000,
+      "sha256": "70f06342e44d82eb020f56eff13938ba1e9fbccc5c4280caa95cb91dddec7223",
+      "type": "image"
+    },
+    "01_01_69(2).HEIC": {
+      "date": "2026-01-01",
+      "index": 2,
+      "memory": "2026-01-01-back-to-thailand",
+      "out": "2026-01-01-02",
+      "w": 1600,
+      "h": 2000,
+      "sha256": "48965ef4088167c0758856fc8eb965f414edeed6ef91a2d5d40390e22df1a3e8",
+      "type": "image"
+    },
+    "02_01_69(1).HEIC.heic": {
+      "date": "2026-01-02",
+      "index": 1,
+      "memory": "2026-01-02-singapore",
+      "out": "2026-01-02-01",
+      "w": 1500,
+      "h": 2000,
+      "sha256": "4bb296dcf21090c292ff9acd2633e4d150ab913e537afb1f1a12cac4fa4ccf61",
+      "type": "image"
+    },
+    "02_01_69(2).MOV": {
+      "type": "video",
+      "date": "2026-01-02",
+      "index": 2,
+      "memory": "2026-01-02-singapore",
+      "out": "2026-01-02-02",
+      "w": 1080,
+      "h": 1920,
+      "seconds": 6.4,
+      "sound": true,
+      "sha256": "4096ac6ef3e290b674f83d6d77cca8fafe626950ef1922df5bb306126d0b2766"
+    },
+    "03_01_69(1).HEIC": {
+      "type": "image",
+      "date": "2026-01-03",
+      "index": 1,
+      "memory": "2026-01-03-until-we-meet-again",
+      "out": "2026-01-03-01",
+      "w": 1500,
+      "h": 2000,
+      "sha256": "c03df7e188ef89143e67657b41fabee155421fce1dc12736491e374d67e564b2"
+    },
+    "between(1).PNG": {
+      "type": "image",
+      "group": "between",
+      "date": "2026-01-04",
+      "index": 1,
+      "memory": "2026-days-between",
+      "out": "between-01",
+      "w": 920,
+      "h": 2000,
+      "sha256": "7b5b7c9911b4ebab76e6849aa25e81733c62f4f1d4c49aab2ba5ef2735756e05"
+    },
+    "between(2).PNG": {
+      "type": "image",
+      "group": "between",
+      "date": "2026-01-04",
+      "index": 2,
+      "memory": "2026-days-between",
+      "out": "between-02",
+      "w": 920,
+      "h": 2000,
+      "sha256": "295cccbbc510a8421d1833ec5be6f9c9d6a9b47730d833f14f91fb17f81a45a9"
+    },
+    "09_11_69(1).jpg": {
+      "type": "image",
+      "date": "2026-11-09",
+      "index": 1,
+      "memory": "2026-11-09-here-again",
+      "out": "2026-11-09-01",
+      "w": 1206,
+      "h": 1206,
+      "sha256": "e8e5f9ec3d2b06d42f9bdbdf90f85dbdbcd0df28c1f4a29ee50c0feee0466763"
+    },
+    "09_11_69(2).HEIC": {
+      "type": "image",
+      "date": "2026-11-09",
+      "index": 2,
+      "memory": "2026-11-09-here-again",
+      "out": "2026-11-09-02",
+      "w": 1500,
+      "h": 2000,
+      "sha256": "d07a9a0bbed20105a6629c6be2b1265b96615c6eaa91270bcaabc1122f8c4acf"
+    },
+    "09_11_69(3).HEIC": {
+      "type": "image",
+      "date": "2026-11-09",
+      "index": 3,
+      "memory": "2026-11-09-here-again",
+      "out": "2026-11-09-03",
+      "w": 1500,
+      "h": 2000,
+      "sha256": "d3610dcebc7431557e357b8d861f7ffc42a1790b2fc04f075e03aa04f1449c66"
+    },
+    "12_11_69(1).HEIC": {
+      "type": "image",
+      "date": "2026-11-12",
+      "index": 1,
+      "memory": "2026-11-12-phetchabun",
+      "out": "2026-11-12-01",
+      "w": 1500,
+      "h": 2000,
+      "sha256": "203b52a5a56e3d3bea5708dbcbeb9f015bfbcc424146a88a6cdf4b06ebc8c051"
+    },
+    "12_11_69(2).HEIC": {
+      "type": "image",
+      "date": "2026-11-12",
+      "index": 2,
+      "memory": "2026-11-12-phetchabun",
+      "out": "2026-11-12-02",
+      "w": 1500,
+      "h": 2000,
+      "sha256": "5eae66a127de1e0165ffba63a41df955a17e619d479934a130da09d25208a2af"
+    },
+    "26_11_69(1).jpg": {
+      "type": "image",
+      "date": "2026-11-26",
+      "index": 1,
+      "memory": "2026-11-26-sushi-date",
+      "out": "2026-11-26-01",
+      "w": 846,
+      "h": 1184,
+      "sha256": "d87bdf909ad87484091936b2a2c01bd29090afcb3e99508c0dd76be985fd832a"
+    },
+    "26_11_69(2).HEIC": {
+      "type": "image",
+      "date": "2026-11-26",
+      "index": 2,
+      "memory": "2026-11-26-sushi-date",
+      "out": "2026-11-26-02",
+      "w": 1500,
+      "h": 2000,
+      "sha256": "d740ac8bad0ab4bbcf0eb5ac1f4628e661543b8828fb3b938904f28ed1873152"
+    },
+    "02_12_69(1).HEIC": {
+      "type": "image",
+      "date": "2026-12-02",
+      "index": 1,
+      "memory": "2026-12-02-vietnam",
+      "out": "2026-12-02-01",
+      "w": 1500,
+      "h": 2000,
+      "sha256": "e85f29a48cdbeb48f38d89d1abc1074e5ef3f5189e6efd14a1e4852ee33294f9"
+    },
+    "02_12_69(2).HEIC": {
+      "type": "image",
+      "date": "2026-12-02",
+      "index": 2,
+      "memory": "2026-12-02-vietnam",
+      "out": "2026-12-02-02",
+      "w": 1500,
+      "h": 2000,
+      "sha256": "77bf1bc7cdf2a8eb6a4b060c99fecc1606cc19c067fe4531f01189dce497315c"
+    },
+    "03_12_69(1).MOV": {
+      "type": "video",
+      "date": "2026-12-03",
+      "index": 1,
+      "memory": "2026-12-03-vietnam-to-japan",
+      "out": "2026-12-03-01",
+      "w": 1920,
+      "h": 1080,
+      "seconds": 9.34,
+      "sound": true,
+      "sha256": "7659de3cc569250735b9520311e5f874bfb17a4735882862738b444c6bbd6484"
+    },
+    "04_12_69(1).HEIC": {
+      "type": "image",
+      "date": "2026-12-04",
+      "index": 1,
+      "memory": "2026-12-04-fuji-kamakura",
+      "out": "2026-12-04-01",
+      "w": 1500,
+      "h": 2000,
+      "sha256": "0878b953d9a5c016ebee781f8f2e37050b9316d559eed113bd3fa811b9d11abe"
+    },
+    "04_12_69(2).HEIC": {
+      "type": "image",
+      "date": "2026-12-04",
+      "index": 2,
+      "memory": "2026-12-04-fuji-kamakura",
+      "out": "2026-12-04-02",
+      "w": 1500,
+      "h": 2000,
+      "sha256": "e9a30c7962d0371c53d19d93c0b8e43da1cae9b75a18e58be5e6f69413039a2d"
+    },
+    "04_12_69(3).mov": {
+      "type": "video",
+      "date": "2026-12-04",
+      "index": 3,
+      "memory": "2026-12-04-fuji-kamakura",
+      "out": "2026-12-04-03",
+      "w": 1080,
+      "h": 1920,
+      "seconds": 3.09,
+      "sound": true,
+      "sha256": "077cc05411ad54c897c45391f5bb55d52f8eecf427b448ee7460208bd4e8fdc1"
+    },
+    "05_12_69(1).HEIC": {
+      "type": "image",
+      "date": "2026-12-05",
+      "index": 1,
+      "memory": "2026-12-05-shibuya",
+      "out": "2026-12-05-01",
+      "w": 1500,
+      "h": 2000,
+      "sha256": "661f94fd71a2fadd3cb7fd9ba454fba6989352d16e938eb90612c92f67c3fe91"
+    },
+    "05_12_69(2).HEIC": {
+      "type": "image",
+      "date": "2026-12-05",
+      "index": 2,
+      "memory": "2026-12-05-shibuya",
+      "out": "2026-12-05-02",
+      "w": 1500,
+      "h": 2000,
+      "sha256": "d67e725560a0154f6e83ef5dc3731bca1ec7da4d8a97cdd862e5a426dcd5d3e5"
+    },
+    "05_12_69(3).HEIC": {
+      "type": "image",
+      "date": "2026-12-05",
+      "index": 3,
+      "memory": "2026-12-05-shibuya",
+      "out": "2026-12-05-03",
+      "w": 1500,
+      "h": 2000,
+      "sha256": "58cbbcce42f4981d26fda9542845edee463c52fea0b884f22ab007eee15f7669"
+    },
+    "06_12_69(1).JPG": {
+      "type": "image",
+      "date": "2026-12-06",
+      "index": 1,
+      "memory": "2026-12-06-anniversary",
+      "out": "2026-12-06-01",
+      "w": 1500,
+      "h": 2000,
+      "sha256": "0077e2210e5fa424e10c58a05dc75ca90db4d59ee333720215c85d1f65c98922"
+    },
+    "06_12_69(2).HEIC": {
+      "type": "image",
+      "date": "2026-12-06",
+      "index": 2,
+      "memory": "2026-12-06-anniversary",
+      "out": "2026-12-06-02",
+      "w": 1500,
+      "h": 2000,
+      "sha256": "d65ab6febf8aeacff2352e0d271273b93e0807ec2c4a49be44b7fc8abf056ab2"
+    },
+    "07_12_69(1).HEIC": {
+      "type": "image",
+      "date": "2026-12-07",
+      "index": 1,
+      "memory": "2026-12-07-roppongi",
+      "out": "2026-12-07-01",
+      "w": 1500,
+      "h": 2000,
+      "sha256": "8f0949f92fe7d692af51d8348130e34da0c80dc0100adeaf2dea6f852f3866e3"
+    },
+    "07_12_69(2).HEIC": {
+      "type": "image",
+      "date": "2026-12-07",
+      "index": 2,
+      "memory": "2026-12-07-roppongi",
+      "out": "2026-12-07-02",
+      "w": 1500,
+      "h": 2000,
+      "sha256": "ed6e800482127645aff2b5c264bb3c1f13eeb26c16988e7e14a08685ade23992"
+    },
+    "08_12_69(1).HEIC": {
+      "type": "image",
+      "date": "2026-12-08",
+      "index": 1,
+      "memory": "2026-12-08-homeward",
+      "out": "2026-12-08-01",
+      "w": 1500,
+      "h": 2000,
+      "sha256": "34de43f617b219b5656b74e9f87a92b168fa64cbfc4a8558af5fc095a9987fb7"
+    }
+  }
+}

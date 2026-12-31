@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#141a33">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Across the Stars — Our Little New Year</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23202A49'/%3E%3Cpath d='M16 5c1 6 4 9 11 11-7 2-10 5-11 11-1-6-4-9-11-11 7-2 10-5 11-11z' fill='%23FFDDA3'/%3E%3C/svg%3E">
+  <link rel="preload" href="assets/fonts/cormorant-garamond-latin-500-italic.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/caveat-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/timeline.css">
+  <link rel="stylesheet" href="css/lovebook.css">
+  <link rel="stylesheet" href="css/ui.css">
+  <link rel="stylesheet" href="css/desk.css">
+  <script type="importmap">
+    { "imports": { "three": "./vendor/three/build/three.module.js", "three/addons/": "./vendor/three/examples/jsm/" } }
+  </script>
+</head>
+<body class="booting">
+
+  <canvas id="scene" aria-label="A tiny cottage on a hill under a night sky. Use the labelled buttons to explore." role="img"></canvas>
+  <div id="starfield-fallback" aria-hidden="true"></div>
+
+  <!-- Loading -->
+  <div id="loader" role="status" aria-live="polite">
+    <svg class="loader-star" viewBox="0 0 48 48" aria-hidden="true"><path d="M24 3c1.6 11 6.4 16.400 21 21-14.600 4.600-19.400 10-21 21-1.600-11-6.400-16.400-21-21 14.600-4.600 19.400-10 21-21z"/></svg>
+    <p id="loader-text">Lighting the windows…</p>
+  </div>
+
+  <div id="veil" aria-hidden="true"></div>
+  <div id="flash" aria-hidden="true"></div>
+
+  <!-- Chapter 01 -->
+  <section id="intro" hidden aria-label="Invitation">
+    <div id="intro-lines" aria-live="polite"></div>
+    <button id="enter" class="btn primary" hidden>Enter Our World</button>
+    <button id="skip" class="link-btn" hidden>Skip intro</button>
+  </section>
+
+  <!-- Persistent interface -->
+  <div id="hud" hidden>
+    <button id="timebar" class="timebar" aria-haspopup="dialog" aria-controls="clocks" aria-expanded="false">
+      <span class="tb-place"><span class="tb-label" id="tb-home-label">Bangkok</span> <span class="tb-time" id="tb-home">--:--</span></span>
+      <span class="tb-mid"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.500c1.100 6 3.500 8.400 9.500 9.500-6 1.100-8.400 3.500-9.500 9.500-1.100-6-3.500-8.400-9.500-9.500 6-1.100 8.400-3.500 9.500-9.500z"/></svg><span class="tb-label" id="tb-until">until 2027</span> <span class="tb-count" id="tb-count">--:--:--</span></span>
+      <span class="tb-place"><span class="tb-label" id="tb-away-label">Townsville</span> <span class="tb-time" id="tb-away">--:--</span></span>
+      <span class="sr">Open the two clocks</span>
+    </button>
+
+    <button id="back" class="btn ghost back" hidden>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.500 5.500 8 12l6.500 6.500" fill="none" stroke="currentColor" stroke-width="1.800" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span>Back to our little world</span>
+    </button>
+
+    <div id="tools">
+      <button id="sound" class="round" aria-pressed="false" aria-label="Sound">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.500h3L11.500 6v12L7 14.500H4z"/><path class="wave" d="M15 9.500a3.600 3.600 0 0 1 0 5M17.700 7a7.200 7.200 0 0 1 0 10"/><path class="mute" d="m15.500 10 4.500 4.500M20 10l-4.500 4.500"/></svg>
+        <span class="tip" aria-hidden="true">Turn sound on</span>
+      </button>
+      <button id="calm" class="round" aria-pressed="false" aria-label="Calmer motion">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.500c2.700-2.600 5.300 2.600 8 0s5.300 2.600 8 0M4 15c2.700-2.600 5.300 2.600 8 0s5.300 2.600 8 0"/></svg>
+        <span class="tip" aria-hidden="true">Calmer motion</span>
+      </button>
+    </div>
+
+    <div id="hotspots"></div>
+    <nav id="dock" aria-label="Chapters"></nav>
+    <p id="hint" aria-hidden="true"></p>
+  </div>
+
+  <div id="caption" aria-live="polite"></div>
+  <div id="whisper" role="status" aria-live="polite"></div>
+  <div id="sky-wishes" aria-live="polite"></div>
+
+  <!-- Chapter 03 -->
+  <aside id="booth" class="paper panel" hidden aria-label="Polaroid booth">
+    <p class="eyebrow">Chapter 03</p>
+    <h2>Our Little Polaroid Booth</h2>
+    <p class="note">Choose a memory, then press the shutter.</p>
+    <div id="booth-photos" role="radiogroup" aria-label="Choose a photograph"></div>
+    <label class="file-pick">
+      <input type="file" id="booth-file" accept="image/*">
+      <span>Use a photo from this device</span>
+    </label>
+    <button id="booth-shoot" class="btn primary wide">
+      <span class="dot" aria-hidden="true"></span> Press the shutter
+    </button>
+    <p class="fine">Photos stay on this device. Nothing is uploaded.</p>
+  </aside>
+
+  <div id="print-stage" hidden role="dialog" aria-label="Your Polaroid">
+    <div class="polaroid-wrap">
+      <div id="polaroid" class="polaroid">
+        <div class="print">
+          <canvas id="polaroid-photo" width="720" height="720" role="img" aria-label="The photograph, developing"></canvas>
+          <div class="develop" aria-hidden="true"></div>
+          <div class="glare" aria-hidden="true"></div>
+        </div>
+        <p id="polaroid-caption" class="cap"></p>
+      </div>
+    </div>
+    <div class="print-controls paper">
+      <label for="caption-input">Caption</label>
+      <input id="caption-input" type="text" maxlength="42" placeholder="write something small…" autocomplete="off">
+      <div class="row">
+        <button id="download" class="btn primary">Download PNG</button>
+        <button id="again" class="btn quiet">Take another</button>
+      </div>
+      <p id="print-status" class="fine" aria-live="polite"></p>
+    </div>
+  </div>
+
+  <!-- Chapter 05 -->
+  <section id="wish" hidden aria-label="Make a wish">
+    <form id="wish-form" class="paper wish-form" autocomplete="off">
+      <label for="wish-input" class="sr">Your New Year wish</label>
+      <input id="wish-input" type="text" placeholder="Write a wish for the new year…">
+      <button id="wish-send" class="btn primary" type="submit">Send My Wish</button>
+    </form>
+    <div id="wish-star-wrap" hidden>
+      <button id="wish-star" aria-label="Your wish, as a star. Drag it into the sky, or press Enter to launch it.">
+        <svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 3c2 15 9 22 29 29-20 7-27 14-29 29-2-15-9-22-29-29 20-7 27-14 29-29z"/></svg>
+      </button>
+      <p class="star-hint">Drag the star into the sky</p>
+      <button id="wish-launch" class="btn ghost small">Launch it for me</button>
+    </div>
+    <div class="wish-extras">
+      <button id="finale" class="btn ghost small">Grand Finale</button>
+      <p id="wish-count" class="fine light"></p>
+    </div>
+  </section>
+
+  <!-- Chapter 04 -->
+  <div id="book" class="overlay memory-desk" tabindex="-1" hidden role="dialog" aria-modal="true" aria-label="Travel scrapbook">
+    <button id="book-close" class="btn ghost close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5.500M11 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="1.900" stroke-linecap="round" stroke-linejoin="round"/></svg>Back to our little world</button>
+    <div id="book-stage"></div>
+    <div id="book-progress" aria-hidden="true"></div>
+    <div class="book-nav">
+      <button id="book-prev" class="btn ghost small" aria-label="Previous page">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.500 5.500 8 12l6.500 6.500" fill="none" stroke="currentColor" stroke-width="1.800" stroke-linecap="round" stroke-linejoin="round"/></svg> Previous
+      </button>
+      <span id="book-pos" aria-live="polite"></span>
+      <button id="book-next" class="btn ghost small" aria-label="Next page">
+        Next <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.500 5.500 16 12l-6.500 6.500" fill="none" stroke="currentColor" stroke-width="1.800" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- Chapter 06 -->
+  <div id="letter" class="overlay desk" hidden role="dialog" aria-modal="true" aria-label="A letter for 2027">
+    <button id="letter-close" class="btn ghost close">Put the letter away</button>
+    <div id="letter-stage"></div>
+  </div>
+
+  <div id="lock" class="paper note-card" hidden role="dialog" aria-label="The letter is sealed">
+    <h2>Sealed, for now</h2>
+    <p id="lock-text"></p>
+    <ul id="lock-list"></ul>
+    <div class="row">
+      <button id="lock-close" class="btn primary">I'll keep exploring</button>
+      <button id="lock-anyway" class="btn quiet">Open it anyway</button>
+    </div>
+  </div>
+
+  <!-- Two clocks -->
+  <div id="clocks" class="paper note-card clocks" hidden role="dialog" aria-label="Two clocks, one moment">
+    <button id="clocks-close" class="x" aria-label="Close">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="1.800" stroke-linecap="round"/></svg>
+    </button>
+    <p class="eyebrow">Two clocks, one moment</p>
+    <div class="dials">
+      <div class="dial" id="dial-home"></div>
+      <div class="dial-link" aria-hidden="true"><span id="clock-gap"></span></div>
+      <div class="dial" id="dial-away"></div>
+    </div>
+    <div class="countdown">
+      <p id="count-title">Until 2027</p>
+      <p id="count-big" aria-live="off">--</p>
+      <fieldset>
+        <legend>Count down to midnight in</legend>
+        <label><input type="radio" name="follow" value="home"> <span id="follow-home">Bangkok</span></label>
+        <label><input type="radio" name="follow" value="away"> <span id="follow-away">Townsville</span></label>
+      </fieldset>
+      <p id="count-note" class="fine"></p>
+    </div>
+  </div>
+
+  <!-- No WebGL -->
+  <div id="fallback" class="paper note-card" hidden role="alert">
+    <h2>The little world couldn't be drawn</h2>
+    <p>This device or browser has 3D graphics (WebGL) turned off, so the cottage and the fireworks can't appear. The scrapbook, the Polaroid booth, the letter and the clocks still work from the menu below.</p>
+    <button id="fallback-ok" class="btn primary">Show me what works</button>
+  </div>
+
+  <noscript><p class="noscript">This little world needs JavaScript to be turned on.</p></noscript>
+  <script>
+    // ES modules cannot load from file://, so say so instead of spinning forever.
+    (function () {
+      var text = document.getElementById('loader-text');
+      if (location.protocol === 'file:') { text.textContent = 'Please open this through the local server: run "node serve.mjs" in this folder, then visit http://localhost:5173'; return; }
+      setTimeout(function () { if (document.body.classList.contains('booting')) text.textContent = 'Still lighting the windows… if this stays, reload the page.'; }, 15000);
+    })();
+  </script>
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
