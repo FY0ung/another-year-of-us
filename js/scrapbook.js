@@ -1,6 +1,6 @@
 // Chapter 04: the travel scrapbook. A CSS 3D book on desktop (two-page spreads
-// with real page turns) and a one-page reading layout on small screens. Both are
-// built from the same page layouts and the same data: js/memories.js for the
+// with real page turns), one page at a time in squarish or very short windows, and on
+// upright phones and tablets one tall page per memory that scrolls. All are built from the same pieces and the same data: js/memories.js for the
 // timeline, config.js for the cover and closing words.
 import { CONFIG } from './config.js';
 import { MEMORIES } from './memories.js';
@@ -78,7 +78,7 @@ const clock = (s) => `${Math.floor(Math.max(1, Math.round(s)) / 60)}:${String(Ma
 const describe = (m, p, i) => p.alt || p.caption || `${m.title} ${isVideo(p) ? 'Video' : 'Photo'} ${i + 1} of ${m.photos.length}, ${dateText(m)}`;
 /* One photograph, or the still of a video with a play button on its paper edge.
    Until a real file loads it is an honest, labelled gap. */
-function photo(m, i, { cls = '', tapes = ['t-c'], more = 0, box = null, style = '' } = {}) {
+function photo(m, i, { cls = '', tapes = ['t-c'], more = 0, box = null, style = '', wait = false } = {}) {
   const p = (m.photos && m.photos[i]) || {};
   const gap = el('div', { class: `ph hue-${i % 3}`, role: 'img', 'aria-label': `Photo placeholder ${i + 1} for ${m.title}` }, p.src ? [] : [el('span', { class: 'ph-icon', html: PHOTO_ICON }), el('span', { class: 'ph-label', text: 'photo placeholder' })]);
   const frame = el('div', { class: 'snap-img' }, gap);
@@ -94,7 +94,8 @@ function photo(m, i, { cls = '', tapes = ['t-c'], more = 0, box = null, style = 
       fig.tabIndex = 0; fig.setAttribute('role', 'button'); fig.setAttribute('aria-label', `${isVideo(p) ? 'Watch video' : 'Open photo'}: ${img.alt}`);
     };
     img.onerror = () => { gap.append(el('span', { class: 'ph-icon', html: PHOTO_ICON }), el('span', { class: 'ph-label', text: 'photo not found' })); console.warn(`Photo not found: ${p.src} (${m.id}). Showing the placeholder.`); };
-    img.src = p.small || p.poster || p.src;                                      // the lighter copy on the page, the full one in the viewer
+    const load = () => { fig.load = null; img.src = p.small || p.poster || p.src; };  // the lighter copy on the page, the full one in the viewer
+    if (wait) fig.load = load; else load();
     if (isVideo(p)) fig.append(el('span', { class: 'play', 'aria-hidden': 'true', html: PLAY }), p.caption ? '' : el('span', { class: 'reel', 'aria-hidden': 'true' }, [el('i', { html: CAMERA }), p.seconds ? el('b', { text: clock(p.seconds) }) : null]));
   }
   if (more > 0) fig.append(el('span', { class: 'more', text: `+${more}`, 'aria-label': `${more} more to see` }));
@@ -178,6 +179,8 @@ function sparkle(e, m) {
     target.append(burst);
     setTimeout(() => burst.remove(), 6200);
   }
+  const paper = target?.closest('.pocket');
+  if (paper) { const a = target.getBoundingClientRect(), b = paper.getBoundingClientRect(); paper.scrollTo({ top: paper.scrollTop + a.top - b.top - 70, behavior: motion.reduced ? 'auto' : 'smooth' }); }      // on a phone it may have scrolled away
   audio.play('chime');
 }
 
@@ -266,6 +269,45 @@ const SINGLE = {
   everyday: (m) => page(m, 'one l-everyday', [heading(m), row('pair', photos(m, 0, 2, m.real === 1 ? [{ cls: 'tilt-l', tapes: ['t-c'], box: [56, 40] }] : [{ cls: 'tilt-l', tapes: ['t-a'], box: [38, 38] }, { cls: 'tilt-r', tapes: ['t-c'], box: [38, 38] }])), words(m), el('div', { class: 'scene' }, [labels(m), art(m) || popup(m)])]),
 };
 
+/* On a phone a memory is one tall page that scrolls: title, first photograph and words, then the
+   rest of its photographs and keepsakes. Sizes for reading are in css/phone.css. */
+const pocket = (m, cls, kids) => el('div', { class: `face-inner page tl pocket ${cls}${m.real ? ' has-photos' : ''}`, 'data-memory': m.id }, [el('div', { class: 'flow' }, kids)]);
+function pic(m, i, gold) {
+  const p = m.photos?.[i], r = p?.w && p.h ? p.w / p.h : 0.8;
+  if (!p) return null;
+  const box = i === 0 ? [80, r < 0.6 ? 106 : 96] : r > 1.15 ? [80, 62] : [64, r < 0.6 ? 96 : 78];
+  return photo(m, i, { cls: i === 0 ? 'hero' : i % 2 ? 'zig tilt-r' : 'zag tilt-l', tapes: gold ? ['t-gold'] : i === 0 ? ['t-a', 't-b'] : [i % 2 ? 't-c' : 't-b'], box, wait: true });
+}
+const others = (m, gold, from = 1) => (m.photos || []).slice(from).map((_, i) => pic(m, i + from, gold));
+const keepsakes = (m) => row('foot', [...tickets(m), m.tickets?.length ? null : m.location ? postmark(m) : null, sticker(m)]);
+const PHONE = {
+  plain: (m, cls = `l-${m.layout}`, gold = false) => pocket(m, `${cls}${m.tone === 'night' ? ' night' : ''}`, [heading(m), pic(m, 0, gold), words(m), ...others(m, gold), el('div', { class: 'scene' }, [labels(m), popup(m) || art(m)]), keepsakes(m)]),
+  newyear: (m) => PHONE.plain(m, 'l-newyear night', true),
+  distance: (m) => {
+    const half = Math.ceil(m.months.length / 2);
+    const side = (s, i, list) => el('section', { class: `side ${i ? 'right' : 'left'}` }, [
+      el('span', { class: 'thread-wrap', html: thread(!!i) }),
+      el('div', { class: 'hang' }, [el('span', { class: 'clip', 'aria-hidden': 'true' }), photo(m, i, { cls: 'hung', tapes: [], box: [47, 96], wait: true })]),
+      el('div', { class: 'home' }, [el('p', { class: 'side-name', text: s.place }), el('ul', { class: 'months', 'aria-label': 'Months apart' }, list.map((t) => el('li', { text: t })))]),
+      el('div', { class: 'm-desk', html: desk(s.clock, !!i) })]);
+    return pocket(m, 'l-distance', [heading(m), words(m), side(m.sides[0], 0, m.months.slice(0, half)), side(m.sides[1], 1, m.months.slice(half)), ...others(m, false, 2)]);
+  },
+  journey: (m) => {
+    const [a, b, c] = m.stops, stop = (s, cls) => (s ? el('span', { class: `stop hand ${cls}`, text: s.name }) : null);
+    return pocket(m, 'l-journey', [heading(m), pic(m, 0), words(m), popup(m, a.diorama), el('div', { class: 'way' }, [el('span', { html: route(false) }), stop(a, 's1')]), pic(m, 1), popup(m, b.diorama), el('div', { class: 'way' }, [el('span', { html: route(true) }), stop(b, 's2'), stop(c, 's3')]), ...others(m, false, 2)]);
+  },
+  stroll: (m) => pocket(m, 'l-stroll', [heading(m), pic(m, 0), words(m), popup(m) || art(m), ...others(m), postmark(m), el('div', { class: 'zebra', 'aria-hidden': 'true' })]),
+  anniversary: (m) => {
+    const go = (e) => sparkle(e, m), star = () => el('i', { html: `<svg viewBox="0 0 24 24" aria-hidden="true">${STAR4}</svg>` }), head = heading(m);
+    head.querySelector('.m-date').replaceWith(el('button', { type: 'button', class: 'm-date date-btn', onclick: go }, [el('span', { text: dateText(m) }), star()]));
+    return pocket(m, 'l-anniversary', [head, pic(m, 0, true), el('p', { class: 'milestone hand' }, [star(), el('span', { text: m.milestone }), star()]), el('p', { class: 'secret hand', 'aria-live': 'polite' }), words(m), ...others(m, true), popup(m) || art(m), calendar(m, go)]);
+  },
+  horizon: (m) => {
+    const home = (s, i) => el('section', { class: `side s${i}` }, [popup(m, s.diorama), row('here', [el('p', { class: 'side-name', text: s.place }), liveClock(s, i ? m.sides[0] : null)])]);
+    return pocket(m, 'l-horizon', [heading(m), pic(m, 0), words(m), home(m.sides[0], 0), el('div', { class: 'sky-line' }, [el('span', { class: 'thread-wrap', html: starThread(false) }), el('i', { class: 'end-star', html: `<svg viewBox="0 0 24 24" aria-hidden="true">${STAR4}</svg>` })]), home(m.sides[1], 1), ...others(m), el('p', { class: 'last-line' }, m.footer.map((t) => el('span', { text: `${t} ` })))]);
+  },
+};
+
 const FIXED = {
   // With 3D available these two are only read aloud; the model in lovebook.js is what you see.
   cover: () => el('div', { class: 'face-inner cover' }, [
@@ -296,7 +338,7 @@ const FIXED = {
 };
 
 /* Every page of the book in reading order. Spreads always start on a left-hand page. */
-function buildFaces() {
+function buildFaces(phone) {
   const list = [
     { key: 'cover', node: FIXED.cover(), label: 'Cover' },
     { key: 'inside', node: FIXED.inside(), label: 'Inside cover' },
@@ -306,10 +348,11 @@ function buildFaces() {
   const fill = () => { if (!onLeft()) list.push({ key: 'blank', node: FIXED.blank(), label: '' }); };
   for (const m of TIMELINE) {
     const face = (node) => ({ key: 'memory', memory: m, node, label: m.title });
-    if (m.size === 'page') list.push(face((SINGLE[m.layout] || SINGLE.adventure)(m)));
+    if (phone) list.push(face((PHONE[m.layout] || PHONE.plain)(m)));
+    else if (m.size === 'page') list.push(face((SINGLE[m.layout] || SINGLE.adventure)(m)));
     else { fill(); (SPREAD[m.layout] || SPREAD.adventure)(m).forEach((n) => list.push(face(n))); }
   }
-  fill();
+  if (!phone) fill();
   // which side of the binding each page falls on, so its margins can clear the rings
   list.forEach((f, i) => f.node.classList.add(i % 2 ? 'on-left' : 'on-right'));
   list.push({ key: 'closing', node: FIXED.closingLeft(), label: SB.closing.title }, { key: 'closing', node: FIXED.closingRight(), label: SB.closing.title }, { key: 'back', node: FIXED.back(), label: 'Back cover' });
@@ -359,21 +402,24 @@ export function createScrapbook({ onProgress, onClose }) {
   const overlay = $('#book'), stage = $('#book-stage'), posEl = $('#book-pos');
   const prev = $('#book-prev'), next = $('#book-next'), bar = $('#book-progress');
   const viewer = createViewer(overlay), table = createMemoryDesk(overlay);
-  let mode = null, list = [], leaves = [], sheets = [], p = 0, count = 0, built = false, turning = 0, popTimer = 0, clockTimer = 0, leafTimer = 0;
+  let mode = null, list = [], leaves = [], sheets = [], p = 0, count = 0, built = false, turning = 0, popTimer = 0, clockTimer = 0, leafTimer = 0, kept = null;
   let body;                                                  // the physical book, made on first opening; null without WebGL
   const lastPage = () => (mode === 'spread' ? count : count - 1);
   const stateAt = (n) => (n === 0 ? 'front' : n === lastPage() ? 'back' : 'open');
   const pops = [];                                          // one small renderer per page side, made on first use
 
-  const wantMode = () => (window.innerWidth < 820 || window.innerWidth / window.innerHeight < 1.05 ? 'single' : 'spread');
+  const wantMode = () => {
+    const w = window.innerWidth, shape = w / window.innerHeight;
+    return shape < 0.85 || (w < 820 && shape < 1.05) ? 'phone' : w < 820 || shape < 1.05 ? 'single' : 'spread';
+  };
 
   function build() {
     if (body === undefined) { body = createLoveBook(stage); stage.classList.toggle('flat', !body); }
     mode = wantMode();
     stage.innerHTML = '';
-    stage.dataset.mode = mode;
+    stage.dataset.mode = overlay.dataset.layout = mode;
     delete stage.dataset.state;
-    list = buildFaces();
+    list = buildFaces(mode === 'phone');
     leaves = []; sheets = [];
     if (mode === 'spread') {
       const book = el('div', { class: 'book3d' });
@@ -394,6 +440,10 @@ export function createScrapbook({ onProgress, onClose }) {
       count = list.length;
       list.forEach((f, i) => {
         const sheet = el('div', { class: `sheet${f.key === 'cover' || f.key === 'back' ? ' hard' : ''}`, style: `z-index:${count - i}` }, [f.node, el('span', { class: 'shade' })]);
+        if (mode === 'phone' && f.memory) {                   // a small arrow while there is more of the page below
+          sheet.append(el('span', { class: 'below', 'aria-hidden': 'true', html: svg('<path d="m5.500 9 6.500 6.500L18.500 9" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"/>', '0 0 24 24') }));
+          f.node.addEventListener('scroll', () => foot(sheet), { passive: true });
+        }
         pile.append(sheet); sheets.push(sheet);
       });
       stage.append(pile);
@@ -404,10 +454,18 @@ export function createScrapbook({ onProgress, onClose }) {
     layout(false);
   }
 
+  /* Phones: the arrow shows until the reader starts to scroll. */
+  function foot(sheet) { const n = sheet.querySelector('.pocket'); if (n) sheet.classList.toggle('ended', n.scrollTop > 40 || n.scrollHeight - n.clientHeight < 28); }
+
   /* Only pages near the open one need drawing; the rest just hold their place in the pile. */
   function cull() {
     if (mode === 'spread') leaves.forEach((leaf, i) => { leaf.style.visibility = Math.abs(i - p + 0.5) < 2.6 ? '' : 'hidden'; });
     else sheets.forEach((s, i) => { s.style.visibility = Math.abs(i - p) < 2.5 ? '' : 'hidden'; });
+    if (mode === 'phone') sheets.forEach((s, i) => {
+      if (Math.abs(i - p) < 2) s.querySelectorAll('.snap').forEach((f) => f.load?.());      // pictures arrive one page ahead of the reader
+      if (i !== p && !s.classList.contains('turning')) s.querySelector('.pocket')?.scrollTo(0, 0);
+      foot(s);
+    });
   }
 
   /* which faces are showing for the current position */
@@ -470,11 +528,30 @@ export function createScrapbook({ onProgress, onClose }) {
       if (pops[i] === undefined) pops[i] = createDioramas();
       if (pops[i]) { pops[i].open(slot, slot.dataset.diorama); slot.classList.add('up'); } else if (!slot.classList.contains('flat')) { slot.classList.add('flat'); slot.insertAdjacentHTML('afterbegin', POPUP_FLAT[slot.dataset.diorama] || ''); }
     });
+    if (mode === 'phone') return watch(slots, start, animate);
     if (!slots.length || (animate && !motion.reduced)) closePopup();
     if (slots.length) { pops.slice(slots.length).forEach((d) => d && d.stop()); if (animate && !motion.reduced) popTimer = setTimeout(start, mode === 'spread' ? 650 : 380); else start(); }
   }
+  /* On a phone's long page each scene unfolds as it scrolls into view and rests once it has gone. */
+  let seen = null, watching = null;
+  function watch(slots, start, animate) {
+    if (seen && slots[0] === watching) return;                // already watching this page
+    closePopup();
+    if (!slots.length) return;
+    watching = slots[0];
+    popTimer = setTimeout(() => {
+      seen = new IntersectionObserver((all) => all.forEach(({ target: slot, isIntersecting, intersectionRatio }) => {
+        const i = slots.indexOf(slot), up = slot.classList.contains('up');
+        if (!up && intersectionRatio > 0.3) {
+          if (pops[i] === undefined) pops[i] = createDioramas();
+          if (pops[i]) { pops[i].open(slot, slot.dataset.diorama); slot.classList.add('up'); } else start();
+        } else if (up && !isIntersecting) { pops[i].stop(); slot.classList.remove('up'); }
+      }), { root: slots[0].closest('.pocket'), threshold: [0, 0.35] });
+      slots.forEach((s) => seen.observe(s));
+    }, animate && !motion.reduced ? 380 : 0);
+  }
   function closePopup() {
-    clearTimeout(popTimer);
+    clearTimeout(popTimer); seen?.disconnect(); seen = null;
     pops.forEach((d) => d && d.stop());
     stage.querySelectorAll('.diorama-slot.up').forEach((n) => n.classList.remove('up'));
   }
@@ -518,15 +595,18 @@ export function createScrapbook({ onProgress, onClose }) {
     if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); go(-1); }
   });
   // click a page to turn it; swipe on touch
-  let sx = null;
-  stage.addEventListener('pointerdown', (e) => { sx = e.clientX; });
+  let sx = null, sy = 0;
+  stage.addEventListener('pointerdown', (e) => { sx = e.isPrimary ? e.clientX : null; sy = e.clientY; });
+  stage.addEventListener('pointercancel', () => { sx = null; });      // the page is being scrolled, not turned
   stage.addEventListener('pointerup', (e) => {
     if (sx == null || e.target.closest('.diorama-canvas, button')) { sx = null; return; }
-    const dx = e.clientX - sx; sx = null;
+    const dx = e.clientX - sx, dy = Math.abs(e.clientY - sy); sx = null;
+    if (mode === 'phone' && dy > Math.max(10, Math.abs(dx) * 0.8)) return;
     if (Math.abs(dx) > 44) return go(dx < 0 ? 1 : -1);
     if (Math.abs(dx) < 8) {
       const fig = e.target.closest('.snap[data-real]');
       if (fig) return viewer.open(fig);
+      if (mode === 'phone' && stateAt(p) === 'open') return;  // a tap while reading does nothing; swipe or use the buttons
       const r = stage.getBoundingClientRect();
       const x = (e.clientX - r.left) / r.width;
       if (p === 0) go(1); else if (p === lastPage()) go(-1); else if (mode === 'spread') go(x > 0.5 ? 1 : -1);
@@ -541,9 +621,15 @@ export function createScrapbook({ onProgress, onClose }) {
       if (document.fullscreenElement) return;               // a video filling the screen; leaving it comes back here
       if (wantMode() !== mode) {
         // keep the reader on the same page across layouts
+        const was = mode, shown = visibleFaces(), here = shown.find((f) => kept && f.memory === kept) || shown[0], shut = stateAt(p);
+        kept = here?.memory;                                   // a spread can show two memories: remember which one it was
         p = mode === 'spread' ? Math.max(0, p * 2 - 1) : Math.ceil(p / 2);
         closePopup();
         build();
+        if (was === 'phone' || mode === 'phone') {            // a phone has fewer pages, so find the same one again
+          const i = shut === 'front' ? 0 : shut === 'back' ? list.length - 1 : Math.max(1, list.findIndex((f) => (here.memory ? f.memory === here.memory : f.key === here.key)));
+          p = mode === 'spread' ? Math.ceil(i / 2) : i; layout(false);
+        }
       } else { if (body) { body.finish(); body.resize(); body.show(stateAt(p), p / lastPage(), { animate: false }); } layout(false); }
       table.lay(mode, stage);
     }, 180);

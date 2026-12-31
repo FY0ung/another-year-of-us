@@ -31,7 +31,7 @@ const Q = mobile
 
 /* ── DOM ──────────────────────────────────────────────────────────────────── */
 const dom = {
-  canvas: $('#scene'), loader: $('#loader'), veil: $('#veil'), hud: $('#hud'), intro: $('#intro'), lines: $('#intro-lines'),
+  canvas: $('#scene'), veil: $('#veil'), hud: $('#hud'), intro: $('#intro'), lines: $('#intro-lines'),
   enter: $('#enter'), skip: $('#skip'), back: $('#back'), dock: $('#dock'), hotspots: $('#hotspots'), hint: $('#hint'),
   caption: $('#caption'), whisper: $('#whisper'), sky: $('#sky-wishes'), wish: $('#wish'), wishForm: $('#wish-form'),
   wishInput: $('#wish-input'), starWrap: $('#wish-star-wrap'), star: $('#wish-star'), finale: $('#finale'), wishCount: $('#wish-count'),
@@ -135,7 +135,12 @@ function discover(id) {
 }
 
 /* ── Boot ─────────────────────────────────────────────────────────────────── */
+const loader = window.loader;                                 // the little house on the loading screen, in index.html
+loader.step(0.62);
 boot().catch((e) => { console.error(e); fallbackMode(e); });
+
+/* Lets the page draw between two heavy steps. The timer keeps a background tab moving. */
+const breathe = () => new Promise((r) => { const t = setTimeout(r, 80); requestAnimationFrame(() => setTimeout(() => { clearTimeout(t); r(); })); });
 
 async function boot() {
   await Promise.race([
@@ -143,13 +148,14 @@ async function boot() {
     new Promise((r) => setTimeout(r, 2500)),
   ]).catch(() => {});
 
+  loader.step(0.66); await breathe();
   clocks = createClocks({ onMidnight });
   scrapbook = createScrapbook({ onProgress: () => {}, onClose: () => goWorld() });
   letterUI = createLetter({ onOpened: onLetterOpened, onClose: () => goWorld() });
 
   let ok = params.get('webgl') !== 'off';
   if (ok) {
-    try { init3D(); } catch (e) { console.warn('WebGL unavailable:', e); ok = false; }
+    try { await init3D(); } catch (e) { console.warn('WebGL unavailable:', e); ok = false; }
   }
   if (!ok) return fallbackMode();
 
@@ -158,14 +164,23 @@ async function boot() {
   buildDock();
   buildHotspots();
   resize();
-  renderer.compile(scene, camera);
+  const first = view(params.get('skipintro') != null || motion.reduced ? 'arrive' : 'sky');
+  rig.pos.copy(first.pos); rig.target.copy(first.target);
+  await Promise.race([renderer.compileAsync(scene, camera), new Promise((r) => setTimeout(r, 6000))]).catch(() => {});
+  loader.step(0.95); await breathe();
   renderer.setAnimationLoop(tick);
+  await breathe(); await breathe();                           // the first real frame is on screen, behind the loader
 
-  await wait(0.4);
   document.body.classList.remove('booting');
-  dom.loader.classList.add('done');
-  setTimeout(() => { dom.loader.hidden = true; }, 900);
+  await loader.ready(cottageOnScreen);
   if (params.get('skipintro') != null) { finishIntro(true); } else playIntro();
+}
+
+/* Where the cottage stands in the window, so the loader's little one can settle onto it. */
+function cottageOnScreen() {
+  updateCamera(0); camera.updateMatrixWorld();
+  const [l, r] = [[-2.55, 1.75], [2.55, 0]].map(([x, z]) => { const v = world.cottage.group.localToWorld(V3(x, 0, z)).project(camera); return [(v.x + 1) / 2 * innerWidth, (1 - v.y) / 2 * innerHeight]; });
+  return { x: (l[0] + r[0]) / 2, y: (l[1] + r[1]) / 2, width: r[0] - l[0] };
 }
 
 /* ── No WebGL ─────────────────────────────────────────────────────────────── */
@@ -173,7 +188,7 @@ function fallbackMode() {
   state.webgl = false;
   document.body.classList.remove('booting');
   document.body.classList.add('no-webgl');
-  dom.loader.hidden = true;
+  loader.ready();
   dom.canvas.hidden = true;
   if (!clocks) clocks = createClocks({ onMidnight });
   if (!scrapbook) scrapbook = createScrapbook({ onClose: () => goWorld() });
@@ -193,7 +208,7 @@ function fallbackMode() {
 }
 
 /* ── 3D setup ─────────────────────────────────────────────────────────────── */
-function init3D() {
+async function init3D() {
   const probe = document.createElement('canvas');
   if (!(probe.getContext('webgl2') || probe.getContext('webgl'))) throw new Error('no webgl');
   renderer = new THREE.WebGLRenderer({ canvas: dom.canvas, antialias: false, powerPreference: 'high-performance', stencil: false });
@@ -225,8 +240,11 @@ function init3D() {
     pmrem.dispose();
   }
 
+  loader.step(0.72); await breathe();
   world = buildWorld(scene, Q);
+  loader.step(0.82); await breathe();
   props = buildProps(scene, world, Q);
+  loader.step(0.88); await breathe();
   fw = new Fireworks(scene, camera, { max: Q.particles, density: Q.density, lights: 2 });
   fw.onLaunch = (job) => { if (!job.quiet) audio.play('whoosh', { pan: clamp(job.to.x / 10, -0.8, 0.8) }); };
   fw.onBurst = (r) => audio.play('firework', { pan: clamp(r.to.x / 10, -0.8, 0.8), style: r.style });

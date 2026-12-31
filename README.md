@@ -102,7 +102,7 @@ Parameters combine: `?skipintro&now=2026-12-31T16:59:50Z`.
 1. **The Invitation**: a star falls and lands beside the cottage.
 2. **Our Little World**: drag to orbit; glowing dots mark what can be touched (they are also real buttons, so Tab and Enter work).
 3. **Polaroid Booth**: choose or add a photo, press the shutter, watch it develop, caption it, download a PNG.
-4. **The Places We've Been**: a scrapbook with page turns on desktop and a one-page reading layout on phones.
+4. **The Places We've Been**: a scrapbook with page turns on desktop. On upright phones and tablets each memory is one tall page: scroll to read, swipe or use the buttons to turn.
 5. **Make a Wish, Light the Sky**: write a wish, drag the star upward (or use the launch button), tap the sky for more, Grand Finale.
 6. **A Letter for 2027**: unlocks after every memory has been read and one firework launched. "Open it anyway" is always offered.
 
@@ -124,15 +124,22 @@ Everything that would be shared already passes through one place: `session.publi
 Give `session.transport` a `send(event)` and call `session.receive(event)` for events arriving from the other person,
 then subscribe with `bus.on('session:wish:launched', …)` to replay them.
 
+## Loading screen
+
+The house lights its windows, and the two hearts draw closer, as the page really loads: files count for the first 60%,
+then the steps `js/main.js` reports with `loader.step()`. If you add a script that the first view needs, add it to the
+`modulepreload` list in `index.html` too, so it downloads early and is counted.
+
 ## Files
 
 ```
-index.html          markup for every panel and overlay
+index.html          markup for every panel and overlay, and the loading screen (its styles and script are inline so it appears first)
 css/style.css       interface, paper, book, envelope
 css/ui.css          the clay interface: colours, buttons, clock, navigation tray, cards
 css/timeline.css    scrapbook timeline pages
 css/lovebook.css    how the pages sit in the diary, and its colours
 css/desk.css        the cream desk, and the back button on it
+css/phone.css       the scrapbook on upright phones and tablets
 js/config.js        all editable content
 js/main.js          renderer, camera rig, picking, chapter flow, wishes
 js/kit.js           clay materials and modelling helpers (soft bevels, arches, hearts, tiles, flowers)
@@ -154,6 +161,7 @@ js/clocks.js        two clocks and the countdown (Intl time zones, daylight savi
 js/audio.js         synthesised sound
 js/textures.js      procedural textures and sample photos
 js/util.js          tweens, event bus, saved progress, session seam
+assets/loader/      the little house on the loading screen; scripts/loader-house.html redraws it if the cottage changes
 serve.mjs           tiny local server
 vendor/three/       Three.js r188 (MIT)
 assets/fonts/       Caveat, Cormorant Garamond, Nunito Sans, Mali (SIL Open Font License; licences alongside)

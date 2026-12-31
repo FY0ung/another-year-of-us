@@ -59,12 +59,7 @@ button { cursor: pointer; }
 .fine.light { color: rgba(248, 238, 223, .78); text-shadow: 0 1px 8px rgba(8, 10, 28, .9); }
 .row { display: flex; gap: 10px; flex-wrap: wrap; }
 
-/* ── Loader, veil, flash ─────────────────────────────────────────────────── */
-#loader { position: fixed; inset: 0; z-index: 100; display: grid; place-content: center; justify-items: center; gap: 18px; background: radial-gradient(ellipse at 50% 60%, #26315a, #0d1228 70%); transition: opacity .9s ease; }
-#loader.done { opacity: 0; pointer-events: none; }
-.loader-star { width: 46px; fill: var(--gold); filter: drop-shadow(0 0 14px rgba(255, 221, 163, .8)); animation: twinkle 1.8s ease-in-out infinite; }
-#loader p { font: italic 500 1.25rem/1.4 var(--display); color: rgba(248, 238, 223, .85); letter-spacing: .02em; max-width: min(520px, 86vw); text-align: center; }
-@keyframes twinkle { 0%, 100% { transform: scale(.82) rotate(0deg); opacity: .65; } 50% { transform: scale(1.08) rotate(18deg); opacity: 1; } }
+/* ── Veil and flash (the loading screen is styled in index.html) ─────────── */
 #veil { position: fixed; inset: 0; z-index: 80; background: #0d1228; opacity: 0; pointer-events: none; transition: opacity .22s ease; }
 #veil.on { opacity: 1; }
 #flash { position: fixed; inset: 0; z-index: 85; background: #fffaf0; opacity: 0; pointer-events: none; }
@@ -340,7 +335,6 @@ button { cursor: pointer; }
 .countdown label span { display: block; padding: .45em 1.05em; border-radius: 999px; border: 1.5px solid rgba(58, 52, 80, .3); font: 600 .82rem var(--ui); transition: background-color .2s, color .2s; }
 .countdown label input:checked + span { background: var(--navy); color: var(--cream); border-color: var(--navy); }
 .countdown label input:focus-visible + span { outline: 2.5px solid var(--blue-ink); outline-offset: 3px; }
-.noscript { position: fixed; inset: 0; display: grid; place-items: center; font: italic 1.3rem var(--display); }
 
 /* ── Small screens ───────────────────────────────────────────────────────── */
 @media (max-width: 760px) {
@@ -369,12 +363,9 @@ button { cursor: pointer; }
 }
 
 /* ── Calmer motion ───────────────────────────────────────────────────────── */
-.calm .hotspot .ring::after, .calm #wish-star, .calm .loader-star { animation: none !important; }
+.calm .hotspot .ring::after, .calm #wish-star { animation: none !important; }
 .calm .leaf, .calm .book3d { transition-duration: .01s; }
 .calm .sheet { transition: opacity .3s ease; } .calm .sheet.turned { transform: none; }
 .calm .developed .print canvas, .calm .developed .develop { transition-duration: .8s; transition-delay: 0s; }
 .calm .polaroid { transition: none; }
 .calm .letter-paper, .calm .letter-paper > *, .calm .env-flap, .calm .env-sheet, .calm .env-scene, .calm .seal, .calm #intro-lines .line { transition-duration: .3s !important; transition-delay: 0s !important; filter: none; }
-@media (prefers-reduced-motion: reduce) {
-  .loader-star { animation: none; }
-}

@@ -117,6 +117,8 @@ const SINGLE = [
   ['star', 'br', 0.46, 0.4, -0.3, 0.4, undefined, 0, 0.6], ['daisy', 'bl', 0.42, 0.4, 0.4, 0.24, { r: 0.22 }], ['daisy', 'bl', 0.92, 0.26, 0.1, 0.15, { r: 0.14, petals: HUE.blush }],
 ];
 
+const PHONE = [['daisy', 'tr', 0.5, 0.36, 0.2, 0.2, { r: 0.22 }]];                       // the diary fills the rest
+
 /* Places every piece for a window of w by h, keeping `clear` (boxes in pixels) empty.
    A piece in the way slides out towards its corner, and is left out if too little of it would show. */
 function arrange(plan, w, h, scale, clear) {
@@ -175,10 +177,10 @@ export function createMemoryDesk(overlay) {
   return {
     /* Lay the desk for the current window. Cheap to call: it only redraws if something moved. */
     lay(mode, stage) {
-      const w = overlay.clientWidth, h = overlay.clientHeight, single = mode === 'single', box = (sel, pad) => { const r = overlay.querySelector(sel).getBoundingClientRect(); return [r.left - pad, r.top - pad, r.right + pad, r.bottom + pad]; };
+      const w = overlay.clientWidth, h = overlay.clientHeight, single = mode !== 'spread', box = (sel, pad) => { const r = overlay.querySelector(sel).getBoundingClientRect(); return [r.left - pad, r.top - pad, r.right + pad, r.bottom + pad]; };
       if (!w || !h) return;
       const s = stage.getBoundingClientRect(), pw = single ? s.width : s.width / 2, mid = s.left + s.width / 2;
-      const clear = [
+      const clear = mode === 'phone' ? [[s.left, s.top - 18, s.right, s.bottom + 40], box('#book-close', 10)] : [
         [s.left - pw * 0.1, s.top - pw * 0.08, s.right + pw * 0.1, s.bottom + pw * 0.1],                                        // the open book
         [mid - pw * 0.66, s.top - pw * 0.17, mid + pw * 0.66, s.bottom + pw * 0.13],                                          // the closed one stands a little taller
         box('.book-nav', 12), box('#book-progress', 8), box('#book-close', 14),
@@ -186,7 +188,7 @@ export function createMemoryDesk(overlay) {
       const key = [w, h, mode, ...clear.flat().map(Math.round)].join();
       if (key === done) return;
       done = key;
-      placed = arrange(single ? SINGLE : SPREAD, w, h, single ? Math.min(1, w / 420) : Math.max(0.62, Math.min(1.25, w / 1440, h / 860)), clear);
+      placed = arrange(mode === 'phone' ? PHONE : single ? SINGLE : SPREAD, w, h, single ? Math.min(1, w / 420) : Math.max(0.62, Math.min(1.25, w / 1440, h / 860)), clear);
       paint(w, h, placed);
       view.classList.add('laid');
     },

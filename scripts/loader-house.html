@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<!-- Draws the little house on the loading screen from the real cottage in js/cottage.js.
+     Only needed again if the cottage changes: run "npm start", open /scripts/loader-house.html, and save
+     the picture it shows as assets/loader/house.webp. Top half: the house at dusk. Bottom half: only its
+     lit windows and lamp, so each can be switched on by itself. -->
+<html lang="en"><meta charset="utf-8"><title>Loading screen house</title>
+<style>body { margin: 20px; font: 14px system-ui; background: #b9a6d4; } img { display: block; width: 380px; }</style>
+<script type="importmap">{ "imports": { "three": "../vendor/three/build/three.module.js", "three/addons/": "../vendor/three/examples/jsm/" } }</script>
+<body><p id="info">Drawing…</p>
+<script type="module">
+import * as THREE from 'three';
+import { buildCottage } from '../js/cottage.js';
+import { CLAY, satin, add, ball, turned, puff, bloom, rbox } from '../js/kit.js';
+
+const W = 684, H = 630, SS = 2;
+const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true, preserveDrawingBuffer: true });
+renderer.setPixelRatio(1); renderer.setSize(W * SS, H * SS, false);
+renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.16;
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+const scene = new THREE.Scene(), world = { parts: {} };
+const cottage = buildCottage(world, [], { mobile: false });
+cottage.group.traverse((o) => { if (o.isSprite) o.visible = false; });       // no chimney smoke in a still picture
+cottage.group.children.filter((o) => o.isMesh && o.material.transparent).forEach((o) => { o.visible = false; });   // nor its shadow on the hill
+scene.add(cottage.group);
+
+// a small round island for it to stand on
+const isle = new THREE.Group(); scene.add(isle); isle.position.set(0, -0.02, 0.75);
+add(isle, turned([[0, 0], [3.5, 0], [3.72, -0.06], [3.8, -0.2], [3.72, -0.36], [3.4, -0.5], [2.4, -0.72], [1.1, -0.86], [0, -0.9]].reverse(), 72, 60), satin(0xb9d3a2, { glow: 0.12 }));
+for (const [x, z, r, s] of [[-2.85, 1.5, 0.34, 3], [2.95, 0.2, 0.4, 5], [2.9, 0.95, 0.27, 8], [-3.0, 0.7, 0.24, 9]]) add(isle, puff(r, s, 3, 0.05), satin(s % 2 ? CLAY.leaf : CLAY.leafDeep), { p: [x, r * 0.7, z] });
+const petals = [CLAY.pink, CLAY.white, CLAY.lavender, CLAY.peach];
+[[-2.3, 2.45], [-1.5, 2.95], [-0.75, 2.85], [2.55, 1.85], [2.15, 2.35], [-2.75, 2.0], [3.15, 1.4], [-1.95, 2.8]].forEach(([x, z], i) => bloom(isle, petals[i % 4], [x, 0.06, z], { size: 2.1, tilt: [-1.05, 0, i * 0.4] }));
+[[0.95, 3.05], [1.2, 3.42]].forEach(([x, z]) => add(isle, ball(0.3, 20, 12), satin(0xe6dcee), { p: [x, 0.0, z], s: [1, 0.14, 0.62] }));
+
+scene.add(new THREE.HemisphereLight(0xc9baf6, 0xd99fb4, 1.12));
+const sun = new THREE.DirectionalLight(0xffcdbb, 1.12); sun.position.set(-5, 8, 9); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.normalBias = 0.03; sun.shadow.radius = 7;
+Object.assign(sun.shadow.camera, { left: -6, right: 6, top: 7, bottom: -4, near: 1, far: 30 }); scene.add(sun);
+const rim = new THREE.DirectionalLight(0xffb7c9, 0.9); rim.position.set(7, 4, -3); scene.add(rim);
+
+// the same three-quarter view the home screen opens on
+const cam = new THREE.PerspectiveCamera(24, W / H, 0.1, 100), look = new THREE.Vector3(0.05, 1.98, 0.4);
+cam.position.copy(look).add(new THREE.Vector3(7.6, 2.5, 16.4)); cam.lookAt(look); cam.updateMatrixWorld();
+
+const lamps = []; scene.traverse((o) => { if (o.isMesh && o.material.emissiveIntensity > 1) lamps.push(o.material); });
+const at = (x, y, z) => { const v = new THREE.Vector3(x, y, z).project(cam); return [(v.x + 1) / 2, (1 - v.y) / 2]; };
+const shoot = (on) => {
+  world.parts.pane.map = on ? lit : null; world.parts.pane.color.set(on ? 0xffffff : 0x5f5a96); world.parts.pane.needsUpdate = true;
+  if (on) world.parts.pane.color.setRGB(1.62, 1.0, 0.46);
+  world.parts.homeLight.intensity = on ? 5.5 : 0;
+  lamps.forEach((m) => { m.userData.k ??= m.emissiveIntensity; m.emissiveIntensity = on ? m.userData.k : 0.25; });
+  renderer.render(scene, cam);
+  const c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(renderer.domElement, 0, 0, W, H); return c;
+};
+const lit = world.parts.pane.map;
+await new Promise((r) => setTimeout(r, 300));
+const dusk = shoot(false), bright = shoot(true);
+
+// where each light is, as fractions of the picture: [x, y, reach across, reach up]
+const spots = { front: [...at(-1.1, 1.62, 1.8), 0.15, 0.19], dormer: [...at(-0.42, 3.62, 1.4), 0.1, 0.11], side: [...at(2.2, 1.62, 0), 0.12, 0.19], porch: [...at(0.5, 1.5, 2.2), 0.2, 0.2] };
+const only = document.createElement('canvas'); only.width = W; only.height = H; const o = only.getContext('2d');
+for (const [x, y, rx, ry] of Object.values(spots)) { o.save(); o.translate(x * W, y * H); o.scale(rx * W, ry * H); const f = o.createRadialGradient(0, 0, 0, 0, 0, 1); f.addColorStop(0, '#000'); f.addColorStop(0.62, '#000'); f.addColorStop(1, 'transparent'); o.fillStyle = f; o.fillRect(-1, -1, 2, 2); o.restore(); }
+o.globalCompositeOperation = 'source-in'; o.drawImage(bright, 0, 0);
+
+const sheet = document.createElement('canvas'); sheet.width = W; sheet.height = H * 2; const s = sheet.getContext('2d'); s.drawImage(dusk, 0, 0); s.drawImage(only, 0, H);
+const url = sheet.toDataURL('image/webp', 0.78);
+const tiny = document.createElement('canvas'); tiny.width = 30; tiny.height = 28; const t = tiny.getContext('2d'); t.imageSmoothingQuality = 'high'; t.drawImage(dusk, 0, 0, 30, 28);
+const body = [at(-2.55, 0, 1.75), at(2.55, 0, 0), at(0, cottage.height, 0)];
+const info = { url, tiny: tiny.toDataURL('image/webp', 0.6), spots, kb: Math.round(url.length * 0.75 / 1024), ridge: body[2], steps: at(0, 0, 3.12), left: body[0], right: body[1] };
+const img = new Image(); img.src = url; document.body.append(img); document.querySelector('#info').textContent = `${info.kb} KB. ${JSON.stringify(spots)}`;
+window.__house = info;
+</script></body></html>

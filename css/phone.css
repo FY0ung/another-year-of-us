@@ -1,0 +1,117 @@
+/* The diary on a phone: one tall page per memory, read by scrolling, turned by swiping.
+   Only #book[data-layout="phone"] (upright phones and tablets) is touched here. Words are sized for reading; photographs and drawings still follow the page's width (cqw). */
+
+#book[data-layout="phone"] {
+  --title: clamp(24px, 6.6vw, 27px); --say: clamp(20px, 5.4vw, 22px); --serif: 15px; --tiny: 12px;      /* Caveat is a small hand: 20px of it reads like 15px of print */
+  gap: 0; justify-content: center; overflow: clip;
+  padding: calc(76px + var(--safe-t)) 0 calc(10px + var(--safe-b));
+}
+[data-layout="phone"] #book-stage {
+  --pw: min(calc(100vw - 36px), 560px); --ph: clamp(150px, calc(100vh - 188px - var(--safe-t) - var(--safe-b)), calc(var(--pw) * 2.1));
+  width: var(--pw); height: var(--ph); margin: 0 0 38px; perspective: 2600px; touch-action: pan-y pinch-zoom;
+}
+@supports (height: 100svh) { [data-layout="phone"] #book-stage { --ph: clamp(150px, calc(100svh - 188px - var(--safe-t) - var(--safe-b)), calc(var(--pw) * 2.1)); } }
+[data-layout="phone"] .pile { transform: rotateX(3deg); }
+[data-layout="phone"] .sheet { border-radius: 6px 19px 19px 6px / 8px 24px 24px 8px; cursor: auto; }
+
+/* ── The controls ────────────────────────────────────────────────────────── */
+#book[data-layout="phone"] .btn.close { top: calc(10px + var(--safe-t)); }
+[data-layout="phone"] #book-progress { gap: 3px; margin: 0 0 10px; }
+[data-layout="phone"] #book-progress i { width: min(14px, calc((100vw - 96px) / 19)); }
+[data-layout="phone"] .book-nav { width: min(100vw - 28px, 560px); justify-content: space-between; gap: 10px; }
+[data-layout="phone"] .book-nav .btn { min-width: 92px; min-height: 48px; padding: 0 14px; font-size: .92rem; }
+[data-layout="phone"] .book-nav .btn:disabled { opacity: .5; box-shadow: inset 0 0 0 1.5px rgba(70, 54, 80, .14); background: rgba(255, 250, 243, .55); }
+[data-layout="phone"] #book-pos { flex: 1; }
+[data-layout="phone"] .pos-title { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; white-space: normal; text-wrap: balance; font-size: 1rem; line-height: 1.02; }
+[data-layout="phone"] .pos-count { font-size: .75rem; letter-spacing: .02em; }
+
+/* a quiet arrow while the page goes on */
+.below { position: absolute; right: 10px; bottom: 10px; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; color: #a8476f; background: rgba(255, 250, 243, .94); box-shadow: 0 1px 0 #ead0c4, 0 4px 12px rgba(120, 60, 85, .28); pointer-events: none; transition: opacity .3s ease; }
+.below svg { width: 18px; } .ended .below, .turned .below { opacity: 0; }
+body:not(.calm) .sheet:not([inert]) .below svg { animation: nudge 1.8s ease-in-out 3; } @keyframes nudge { 50% { translate: 0 3px; } }
+
+/* ── The paper ───────────────────────────────────────────────────────────── */
+.pocket { display: block; padding: 0 !important; overflow: hidden auto; overscroll-behavior: contain; scrollbar-width: none; background-attachment: local !important; }
+.pocket::-webkit-scrollbar { display: none; }
+.pocket .flow { position: relative; display: flex; flex-direction: column; gap: 20px; min-height: 100%; padding: 26px 20px 34px 44px; }
+.pocket .flow > * { flex: none; margin-inline: 0; }
+
+/* words */
+.pocket .m-head h3, .pocket.tl:not(.one):not(.l-journey) .m-head h3, .pocket.l-journey .m-head h3 { font-size: var(--title); line-height: 1; margin: 7px 0 6px; }
+.pocket .m-date { font-size: var(--tiny); line-height: 1.3; letter-spacing: .09em; } .pocket .where, .pocket.l-horizon .where { gap: 5px; font-size: var(--serif); line-height: 1.25; } .pocket .where .pin { width: 15px; height: 15px; flex: none; }
+.pocket.tl p.m-date::before { width: 11px; height: 10px; margin-right: 6px; vertical-align: -1px; }
+.pocket .flow > .m-cap { height: auto; margin: 0; padding: 0; font-size: var(--say); line-height: 1.25; text-align: left; }
+.pocket .m-labels { gap: 10px; } .pocket .m-labels span { padding: 2px 11px 4px; font-size: 18px; border-radius: 6px; }
+.pocket .side-name { font-size: 13px; line-height: 1.3; letter-spacing: .12em; }
+
+/* photographs: the first is centred, the others step from side to side */
+.pocket .flow > .snap, .pocket .snap.hero { align-self: center; margin-block: 6px 0; } .pocket .snap.zig { align-self: flex-end; } .pocket .snap.zag { align-self: flex-start; }
+.pocket .snap:not(.is-photo) { width: 58cqw; } .pocket .snap.hero:not(.is-photo) { width: 74cqw; } .pocket .ph-label { font-size: var(--tiny); }
+.pocket .snap figcaption { min-height: 21px; font-size: 17px; }
+/* a video's lower edge is deep enough for a thumb-sized play button, clear of the picture */
+.pocket .is-video figcaption { min-height: 60px; } .pocket .is-video { --play: 46px !important; } .pocket .play { left: 10px; bottom: 7px; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .65), 0 3px 8px rgba(60, 30, 50, .3); }
+.pocket .reel { display: flex; left: 66px; bottom: 22px; gap: 5px; font-size: 13px; } .pocket .reel i { width: 17px; }
+
+/* drawings and pop-ups */
+.pocket .diorama-slot, .pocket.has-photos .diorama-slot { height: 58cqw; margin: -4px -10px 0; } .pocket .diorama-slot.flat .art { width: 60cqw; }
+.pocket .scene { display: flex; flex: none !important; gap: 10px; align-items: stretch; } .pocket .scene .m-labels { align-self: center; justify-content: center; }
+.pocket .scene .m-art { display: block; flex: none; width: 70cqw; margin: 0 auto; } .pocket .scene .m-art .art { width: 100%; height: auto; max-height: 72cqw; } .pocket .scene:empty { display: none; }
+
+.pocket .m-art .art { overflow: visible; } .pocket .m-art g[letter-spacing] text { font-size: 17.5px; letter-spacing: .2px; } .pocket .art-two-planes g[letter-spacing] text { font-size: 21px; }      /* place names in the drawings */
+
+/* tickets, stickers and stamps */
+.pocket .m-row.foot { flex-wrap: wrap; align-items: center; justify-content: center; gap: 14px; margin-top: auto; padding-top: 4px; } .pocket .m-row.foot:empty { display: none; }
+.pocket .pass { flex: 0 1 218px; min-height: 78px; border-radius: 9px; } .pocket .pass-stub { width: 44px; } .pocket .plane-icon { width: 23px; } .pocket .pass::before, .pocket .pass::after { left: 44px; width: 12px; height: 12px; margin-left: -6px; } .pocket .pass::before { top: -6px; } .pocket .pass::after { bottom: -6px; }
+.pocket .pass-main { gap: 2px; padding: 9px 12px; } .pocket .pass-kind, .pocket .pass-date { font-size: 11.500px; letter-spacing: .05em; } .pocket .pass-route { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 5px; } .pocket .pass-route small { font-size: 15px; } .pocket .pass-route b { font-size: 23px; }
+.pocket .sticker { width: 56px; }
+.pocket .postmark { position: relative; right: auto; bottom: auto; width: 96px; height: 96px; outline-offset: -7px; border-width: 2px; outline-width: 1px; gap: 1px; } .pocket .postmark span { max-width: 72px; font-size: 10.500px; letter-spacing: 0; } .pocket .postmark b { font-size: 14px; } .pocket .postmark i { font-size: 11px; }
+#book .pocket.night .postmark { color: #f3dfc4; border-color: rgba(243, 223, 196, .7); outline-color: rgba(243, 223, 196, .42); }
+
+/* ── Memories with a page of their own ───────────────────────────────────── */
+.pocket.l-distance .m-head { height: auto; }
+.l-distance .side { position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 16px; align-items: center; padding-top: 22px; }
+.l-distance .side.right { grid-template-columns: minmax(0, 1fr) auto; } .side.right .hang { order: 2; }
+.pocket.l-distance .thread-wrap { left: -44px; right: -20px; height: 34px; }
+.pocket .hang { position: relative; } .pocket .hang .hung { position: relative; inset: auto !important; top: auto; left: auto; translate: none !important; transform-origin: 50% 0; }
+.pocket .hang .clip { left: 50% !important; top: -13px; z-index: 1; width: 10px; height: 24px; margin-left: -5px; border-radius: 3px; }
+.pocket .hang .hung:not(.is-photo) { width: 42cqw; }
+.pocket .home { display: grid; gap: 14px; justify-items: center; } .pocket .m-desk { grid-column: 1 / -1; order: 3; } .pocket .m-desk .art { width: 66cqw; margin: -14px auto 0; }
+.pocket .months { flex-wrap: wrap; gap: 6px; margin: 0; } .pocket .months li { flex: 0 0 36px; padding: 10px 0 5px; font-size: 17px; border-radius: 4px; background: linear-gradient(#eaa9b5 0 6px, #fdfaf3 6px); } .pocket .months li:nth-child(even) { background: linear-gradient(#b5a3d9 0 6px, #fdfaf3 6px); transform: none; }
+
+.pocket .way { height: 62px; margin: -8px -20px 0 -44px !important; } .pocket .way .route { height: 34px; } .pocket .stop { top: 26px; padding: 0 10px 3px; font-size: 18px; border-radius: 5px; }
+.pocket.l-journey .stop.s1 { left: 34%; } .pocket.l-journey .stop.s2 { left: 34%; }
+
+.pocket.l-stroll .flow { padding-bottom: 78px; } .pocket .zebra { left: 0; right: 0; bottom: 0; height: 52px; margin: 0; } .pocket.l-stroll .postmark { align-self: center; bottom: auto; }
+.pocket.l-stroll .flow > :not(.zebra) { position: relative; z-index: 1; }
+
+.pocket.l-anniversary::before { display: none; } .pocket.l-anniversary .flow::before { content: ""; position: absolute; inset: 10px 9px 10px 34px; border: 1px solid rgba(205, 158, 72, .5); border-radius: 9px; pointer-events: none; }
+.pocket.l-anniversary .flow { padding: 30px 24px 38px 48px; }
+.pocket .date-btn { min-height: 44px; margin: -14px 0 -10px -8px; padding: 0 8px; gap: 8px; } .pocket .date-btn i { width: 18px; } .pocket .milestone { margin: 0; gap: 10px; font-size: 27px; } .pocket .milestone i { width: 18px; }
+.pocket .secret { min-height: 0; font-size: var(--say); line-height: 1.2; } .pocket .secret:not(.on) { margin-top: -20px; }
+.pocket .cal { width: min(100%, 268px); align-self: center; padding: 10px 12px 12px; border-top-width: 9px; border-radius: 8px; } .pocket .cal-month { font-size: 18px; } .pocket .cal-grid > * { height: 27px; font-size: 13px; } .pocket .cal-day span { width: 36px; } .pocket .cal-day b { font-size: 13px; } .pocket .cal-day::after { inset: -9px -6px; }
+
+.pocket.l-horizon .flow { gap: 16px; } .pocket.l-horizon .m-head { height: auto; }
+.pocket.l-horizon .flow > .m-cap { font-size: var(--say); }
+.pocket.l-horizon .side { display: grid; } .pocket.l-horizon .diorama-slot { height: 56cqw; margin: 0 -10px; }
+.pocket .m-row.here { margin: 0; gap: 12px; } .pocket .here .side-name { max-width: 50%; font-size: 13px; text-align: left; letter-spacing: .08em; }
+.pocket .live-clock { gap: 9px; } .pocket .lc-face { width: 48px; } .pocket .lc-text small { font-size: var(--tiny); } .pocket .lc-text b { font-size: 21px; } .pocket .lc-text em { font-size: 17px; }
+.pocket.l-horizon .sky-line { height: 64px; margin: 0 -20px 0 -44px; } .pocket.l-horizon .thread-wrap { height: 60px; } .pocket .end-star { left: 50% !important; top: 30px; width: 34px; margin: -17px; }
+.pocket.l-horizon .last-line { margin-top: auto; padding-top: 12px; text-align: center; font-size: 21px; line-height: 1.3; } .pocket .last-line span { display: block; }
+#book .pocket.l-horizon .s0 .here, #book .pocket.l-horizon .s0 .side-name, .pocket.l-horizon .s0 em { color: #fff3e2; }
+
+/* ── The other pages ─────────────────────────────────────────────────────── */
+[data-layout="phone"] .bookplate { width: 72cqw; } [data-layout="phone"] .bp-label { font-size: var(--tiny); letter-spacing: .1em; } [data-layout="phone"] .bp-ded { font-size: 18px; }
+[data-layout="phone"] .page:not(.pocket) { padding-left: 44px; padding-right: 20px; }
+[data-layout="phone"] .title-page { gap: 18px; } [data-layout="phone"] .title-page .kicker { font-size: var(--tiny); letter-spacing: .08em; } [data-layout="phone"] .route-labels { margin-top: -10px; font-size: var(--tiny); letter-spacing: .1em; } [data-layout="phone"] .title-page .hand.big { font-size: 23px; line-height: 1.2; }
+[data-layout="phone"] .closing.last { gap: 26px; } [data-layout="phone"] .closing.last .hand.big { max-width: none; font-size: 23px; line-height: 1.25; } [data-layout="phone"] .together { font-size: 23px; }
+
+/* ── The viewer ──────────────────────────────────────────────────────────── */
+[data-layout="phone"] .viewer { padding: calc(12px + var(--safe-t)) 10px calc(12px + var(--safe-b)); touch-action: pan-y pinch-zoom; } [data-layout="phone"] .v-nav .btn { min-height: 48px; }
+[data-layout="phone"] .v-frame p:empty { min-height: 14px; padding: 0; } [data-layout="phone"] .v-frame { padding: 10px 10px 0; max-width: 95vw; } [data-layout="phone"] .v-frame img { max-height: 72vh; }
+
+/* Upright tablets: the same page with more room. */
+@media (min-width: 700px) {
+  #book[data-layout="phone"] { --title: 33px; --say: 26px; --serif: 18px; --tiny: 13px; }
+  [data-layout="phone"] .pocket .flow { gap: 28px; padding: 38px 40px 48px 66px; } [data-layout="phone"] .pocket.l-stroll .flow { padding-bottom: 92px; }
+  [data-layout="phone"] .page:not(.pocket) { padding-left: 66px; padding-right: 40px; }
+}

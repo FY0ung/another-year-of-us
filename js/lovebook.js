@@ -151,7 +151,7 @@ export function bookModel({ rim = 0.07, mat, fine = true }) {
     ribbon.position.z = lerp(-T * 0.45, -0.034, lying); ribbon.visible = true; ribbon.position.x = b > 0.5 ? -0.63 : 0.63;
   }
   pose({});
-  return { root, pose, bend, rings, title, h, width: X1 };
+  return { root, pose, bend, rings, ribbon, title, h, width: X1 };
 }
 
 /* ── Materials ────────────────────────────────────────────────────────────── */
@@ -235,12 +235,12 @@ export function createLoveBook(stage) {
     for (const x of [-1, 1]) { const o = new THREE.Mesh(new THREE.CircleGeometry(RING_R * 1.3, 18), holeMat); o.position.set(x * RING_X, ringY(i), 0.003); pageLayer.add(o); }
   }
 
-  let model = null, tilt = null, slide = null, single = false, W = 0, Hh = 0, pw = 1;
+  let model = null, tilt = null, slide = null, single = false, phone = false, stretch = 1, W = 0, Hh = 0, pw = 1;
   let kind = 'front', left = 0, anim = null, raf = 0, last = 0, clock = 0, awake = false;
   const aim = { x: 0, y: 0 }, lean = { x: 0, y: 0 };
 
   function build(mode) {
-    single = mode === 'single';
+    single = mode !== 'spread'; phone = mode === 'phone';
     if (tilt) scene.remove(tilt);
     tilt = new THREE.Group(); slide = new THREE.Group(); tilt.add(slide); scene.add(tilt);
     model = bookModel({ rim: single ? 0.045 : 0.07, mat });
@@ -250,7 +250,8 @@ export function createLoveBook(stage) {
   }
   function resize() {
     pw = single ? stage.offsetWidth : stage.offsetWidth / 2;
-    const mx = Math.round(pw * (single ? 0.6 : 0.34)), my = Math.round(pw * 0.4), P = single ? 1800 : 2600;           // must match `perspective` in the CSS
+    const mx = Math.round(pw * (single ? 0.6 : 0.34)), my = Math.round(pw * 0.4), P = single && !phone ? 1800 : 2600; // must match `perspective` in the CSS
+    stretch = phone ? stage.offsetHeight / pw / PAGE_H : 1;                            // a phone's page is taller than the book's own
     W = stage.offsetWidth + mx * 2; Hh = stage.offsetHeight + my * 2;
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     renderer.setPixelRatio(dpr); renderer.setSize(W, Hh, false);
@@ -262,18 +263,22 @@ export function createLoveBook(stage) {
   /* Everything about the pose follows from how far each cover has turned. */
   function draw(f, b, share, lift = 0, sway = 0, reach = 0) {
     const open = Math.min(f, 1 - b), k = smooth(0.1, 0.95, open), side = b > 0.0001 && f > 0.999 ? -1 : 1;
-    const flat = single ? -0.087 : -0.122;                                             // the reading tilt: 5° or 7°, as in the CSS
+    const flat = phone ? -0.0524 : single ? -0.087 : -0.122;                           // the reading tilt: 3°, 5° or 7°, as in the CSS
     model.pose({ f, b, left: share });
     const bob = kind !== 'open' && !anim && !motion.reduced ? Math.sin(clock * 1.1) * 0.008 : 0;
     tilt.rotation.set(lerp(-0.34, flat, k) + reach * 0.16 + lean.x * (1 - k), lerp(-0.52 * side, 0, k) + lean.y * (1 - k), lerp(0.045 * side, 0, k));
     tilt.position.set(0, lerp(single ? 0.03 : 0.045, 0, k) + bob, lerp(0.1, 0, k) + lift);
-    tilt.scale.setScalar(lerp(single ? 0.86 : 0.95, 1, k) - Math.sin(Math.PI * clamp(open, 0, 1)) * 0.17 - reach * 0.075);
+    tilt.scale.setScalar(lerp(phone ? 0.79 * Math.min(1, stretch) : single ? 0.86 : 0.95, 1, k) - Math.sin(Math.PI * clamp(open, 0, 1)) * 0.17 - reach * 0.075);
     const shut = side > 0 ? -0.5 - (single ? 0 : 0.01) : 0.5 + (single ? 0 : 0.01);
     slide.position.x = single ? shut : lerp(shut, 0, k);
     model.bend(sway, lerp(0.1, 0.03, k));
+    // on a phone the pages lengthen to fill the screen as the book opens; shut, it keeps its own shape
+    const tall = lerp(1, stretch, k), ring = 1 / tall;
+    slide.scale.y = tall; for (const m of [...model.rings.children, ...pageLayer.children]) m.scale.y = ring;
+    model.ribbon.scale.y = ring; model.ribbon.position.y = -PAGE_H / 2 + (0.5 - (phone ? lerp(0.165, 0.1, k) : 0.165)) * ring;
     const floor = lerp(-0.6, -(T * 0.52 + C + 0.11), k);
     desk.position.z = floor; blob.position.set(single ? lerp(0, slide.position.x + 0.5, k) : 0, -0.03, floor + 0.004);
-    blob.scale.set((single ? 1.45 : lerp(1.5, 2.6, k)) * (1 + lift * 0.3), 1.95 * (1 + lift * 0.3), 1); blob.material.opacity = 0.5 - lift * 0.7; desk.material.uniforms.opacity.value = 0.44 - lift * 0.5; near = lerp(0.42, 0.8, k);
+    blob.scale.set((single ? 1.45 : lerp(1.5, 2.6, k)) * (1 + lift * 0.3), 1.95 * tall * (1 + lift * 0.3), 1); blob.material.opacity = 0.5 - lift * 0.7; desk.material.uniforms.opacity.value = 0.44 - lift * 0.5; near = lerp(0.42, 0.8, k);
   }
   function render(withRings) {
     pageLayer.visible = false;
