@@ -27,5 +27,4 @@ tmp/
 *.mov
 *.MOV
 
-# personal photos and videos made for the scrapbook: kept out unless deliberately included
-/assets/photos/memories/
+# the optimized copies in assets/photos/memories/ are tracked on purpose: the website needs them
