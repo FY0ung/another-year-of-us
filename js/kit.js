@@ -74,8 +74,13 @@ export function group(parent, p = [0, 0, 0], ry = 0) {
 }
 
 /* ── Basic rounded solids ─────────────────────────────────────────────────── */
-export const rbox = (w, h, d, rad = 0.03, seg = 3) =>
-  new RoundedBoxGeometry(w, h, d, seg, Math.max(0.002, Math.min(rad, Math.min(w, h, d) / 2 - 0.002)));
+/* The same few sizes are asked for again and again (every board and every key), and working one out is slow: each is made once and handed out as a copy. */
+const boxes = new Map();
+export const rbox = (w, h, d, rad = 0.03, seg = 3) => {
+  const r = Math.max(0.002, Math.min(rad, Math.min(w, h, d) / 2 - 0.002)), key = [w, h, d, r, seg].join();
+  if (!boxes.has(key)) boxes.set(key, new RoundedBoxGeometry(w, h, d, seg, r)); return new THREE.BufferGeometry().copy(boxes.get(key));
+};
+export const forgetBoxes = () => boxes.clear();
 export const cyl = (rt, rb, h, seg = 20) => new THREE.CylinderGeometry(rt, rb, h, seg);
 export const ball = (r, w = 18, h = 12) => new THREE.SphereGeometry(r, w, h);
 /* Upright rounded rod of total height h, standing on y = 0. */
@@ -242,10 +247,12 @@ export function contact(parent, w, d, { p = [0, 0, 0], ry = 0, strength = 0.5 } 
 /* ── Merging ──────────────────────────────────────────────────────────────────
    Bakes every static mesh under `root` into one mesh per material. Anything
    flagged userData.keep (and everything beneath it) is left as it is.        */
-export function mergeStatic(root) {
+export function mergeStatic(root) { const steps = merging(root); while (!steps.next().done); return root; }
+/* The same, a few meshes at a time. */
+export function* merging(root) {
   root.updateMatrixWorld(true);
   const inv = root.matrixWorld.clone().invert(), bins = new Map(), used = [];
-  (function walk(o) {
+  function* walk(o) {
     if (o !== root && o.userData.keep) return;
     if (o.isMesh && !o.isInstancedMesh && !Array.isArray(o.material)) {
       const key = o.material.uuid + o.castShadow + o.receiveShadow;
@@ -255,16 +262,17 @@ export function mergeStatic(root) {
       if (!g.attributes.uv) g.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(g.attributes.position.count * 2), 2));
       g.morphAttributes = {}; g.clearGroups();
       g.applyMatrix4(new THREE.Matrix4().multiplyMatrices(inv, o.matrixWorld));
-      bins.get(key).geos.push(g); used.push(o);
+      bins.get(key).geos.push(g); used.push(o); yield;
     }
-    for (const c of [...o.children]) walk(c);
-  })(root);
+    for (const c of [...o.children]) yield* walk(c);
+  }
+  yield* walk(root);
   for (const o of used) o.parent && o.parent.remove(o);
   for (const o of used) for (const c of [...o.children]) if (!used.includes(c)) root.attach(c);
   for (const { mat, cast, receive, geos } of bins.values()) {
     const m = new THREE.Mesh(geos.length > 1 ? mergeGeometries(geos) : geos[0], mat);
     m.castShadow = cast; m.receiveShadow = receive;
-    root.add(m);
+    root.add(m); yield;
   }
   return root;
 }

@@ -1,4 +1,4 @@
-Put your photos here, then point to them from js/config.js, for example:
+Put your photos here, then point to them from js/memories.js, for example:
 
   src: 'assets/photos/our-trip.jpg'
 

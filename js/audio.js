@@ -197,20 +197,16 @@ export const audio = {
   },
 
   sfx: {
-    shutter() {
-      this._burst({ dur: 0.045, type: 'highpass', f0: 2400, vol: 0.5 });
-      this._tone({ dur: 0.05, f0: 180, f1: 90, type: 'square', vol: 0.12 });
-      this._burst({ when: 0.085, dur: 0.07, type: 'bandpass', f0: 1500, q: 1.5, vol: 0.4 });
-      this._tone({ when: 0.085, dur: 0.06, f0: 140, f1: 70, type: 'square', vol: 0.1 });
-    },
-    print() {
-      this._burst({ when: 0.05, dur: 1.5, type: 'bandpass', f0: 640, f1: 900, q: 7, vol: 0.2, attack: 0.08 });
-      this._tone({ when: 0.05, dur: 1.5, f0: 96, f1: 122, type: 'sawtooth', vol: 0.03 });
-      this._burst({ when: 1.5, dur: 0.06, type: 'highpass', f0: 2000, vol: 0.2 });
-    },
     page() {
       this._burst({ dur: 0.42, type: 'bandpass', f0: 900, f1: 3800, q: 0.8, vol: 0.18, attack: 0.12 });
       this._burst({ when: 0.3, dur: 0.12, type: 'highpass', f0: 3000, vol: 0.08 });
+    },
+    door() {                                                  // a latch, then the soft weight of the door
+      this._tone({ dur: 0.06, f0: 420, f1: 210, vol: 0.09 }); this._burst({ dur: 0.05, type: 'bandpass', f0: 1500, q: 2, vol: 0.14 });
+      this._burst({ when: 0.12, dur: 0.55, type: 'lowpass', f0: 380, f1: 180, vol: 0.12, attack: 0.18 });
+    },
+    stairs() {
+      for (let i = 0; i < 5; i++) { this._burst({ when: 0.12 + i * 0.23, dur: 0.07, type: 'lowpass', f0: 300 + (i % 2) * 70, vol: 0.26 }); this._tone({ when: 0.12 + i * 0.23, dur: 0.08, f0: 130 + i * 7, f1: 80, vol: 0.09 }); }
     },
     envelope() {
       for (let i = 0; i < 7; i++) this._burst({ when: i * 0.07 + Math.random() * 0.03, dur: 0.07, type: 'highpass', f0: 1800 + Math.random() * 2500, vol: 0.12 + Math.random() * 0.1 });
@@ -234,15 +230,15 @@ export const audio = {
       if (style === 'heart') [880, 1108.7, 1318.5].forEach((f, i) => this._bell(f, 0.05, 0.12 + i * 0.1));
     },
     chime() { [987.77, 1318.5, 1760].forEach((f, i) => this._bell(f, 0.07, i * 0.09)); },
+    hop() { this._tone({ dur: 0.16, f0: 330, f1: 620, vol: 0.07 }); },
+    boing() { this._tone({ dur: 0.34, f0: 240, f1: 760, vol: 0.10 }); this._tone({ when: 0.05, dur: 0.30, f0: 360, f1: 1100, vol: 0.05 }); },
+    bonk() { this._tone({ dur: 0.18, f0: 300, f1: 120, vol: 0.14 }); this._burst({ dur: 0.07, type: 'bandpass', f0: 700, q: 2, vol: 0.10 }); },
+    star({ n = 0 } = {}) { const f = 659.25 * 2 ** ([0, 2, 4, 7, 9, 12, 14, 16, 19, 21, 24, 26][n % 12] / 12); this._bell(f, 0.08); this._bell(f * 1.5, 0.04, 0.07); },
+    fanfare() { [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach((f, i) => this._bell(f, 0.08, i * 0.12)); [1046.5, 1318.5, 1568].forEach((f) => this._bell(f, 0.06, 0.72)); },
     discover() { [739.99, 987.77].forEach((f, i) => this._bell(f, 0.06, i * 0.12)); },
     clink() {
       [2093, 2637, 3520].forEach((f, i) => this._tone({ dur: 0.7 - i * 0.12, f0: f * (1 + i * 0.003), vol: 0.09 - i * 0.02 }));
       this._burst({ dur: 0.02, type: 'highpass', f0: 5000, vol: 0.15 });
-    },
-    soft() { this._tone({ dur: 0.12, f0: 520, f1: 400, vol: 0.05 }); },
-    starfall() {
-      this._tone({ dur: 3.6, f0: 1900, f1: 420, vol: 0.022 });
-      this._burst({ dur: 3.6, type: 'bandpass', f0: 3600, f1: 700, q: 3, vol: 0.04, attack: 1.2 });
     },
   },
 };

@@ -1,12 +1,11 @@
 // The pastel clay cottage: a storybook house modelled piece by piece.
 //
 // Local space: the front faces +z, the ridge runs along x, y = 0 is the ground.
-// The front wall is two hinged halves that swing open like a dollhouse. The
-// porch furniture folds away first so nothing passes through anything else.
+// Only the front door moves. It opens on a glimpse of the hall; the rooms
+// themselves are in js/house.js.
 import * as THREE from 'three';
 import * as TX from './textures.js';
-import { CONFIG } from './config.js';
-import { mulberry32, smooth, clamp } from './util.js';
+import { mulberry32, clamp, lerp } from './util.js';
 import {
   CLAY, PAL, swatch, satin, clay, brass, lit, add, group, hitBox, contact, rbox, cyl, ball, rod, turned, slab, soften,
   polyShape, cutShape, roundRectPts, archPts, horseshoePts, circlePts, heartPts, scallopTile, bloom, puff, mergeStatic,
@@ -14,7 +13,7 @@ import {
 
 const W = 4.4, D = 3.5, H = 2.3, F = 0.3, T = 0.15;     // width, depth, wall height, floor height, wall thickness
 const WALL = F + H;                                     // where walls end and roof begins
-const DOOR_X = 0.92, WINDOW_X = -1.1, HINGE = W / 2 - 0.1;
+const DOOR_X = 0.92, WINDOW_X = -1.1, HINGE = W / 2 - 0.1;             // HINGE: the outer end of each half of the front wall
 const PETALS = [CLAY.pink, CLAY.white, CLAY.lavender, CLAY.peach];
 
 /* ── Roof profile ─────────────────────────────────────────────────────────────
@@ -166,10 +165,10 @@ export function buildCottage(world, updaters, Q) {
   const glow = TX.windowGlowTexture();
   pane = new THREE.MeshBasicMaterial({ map: glow, color: new THREE.Color(1.12, 1.02, 0.84), side: THREE.DoubleSide });
   world.parts.pane = pane;
+  const porch = lit(0xffcf85, 1.5), reading = lit(0xffcf98, 1.05, { side: THREE.DoubleSide });
 
   const shell = group(g);          // everything that never moves
-  const left = group(g, [-HINGE, F, D / 2 - T]), right = group(g, [HINGE, F, D / 2 - T]);
-  left.userData.keep = right.userData.keep = true;
+  const left = group(shell, [-HINGE, F, D / 2 - T]), right = group(shell, [HINGE, F, D / 2 - T]);
 
   /* Base: a soft plinth with a row of clay pebbles pressed into it */
   add(shell, rbox(W + 0.3, F, D + 0.3, 0.12, 5), satin(0xe6dcee), { p: [0, F / 2, 0] });
@@ -217,6 +216,7 @@ export function buildCottage(world, updaters, Q) {
   }
 
   /* ── Front, right half: the door ──────────────────────────────────────── */
+  let leaf;                        // swings into the house, on the right-hand side of its frame
   {
     const w = 0.9, h = 1.48, x = DOOR_X - HINGE;
     add(right, wall([[-hw, 0], [0, 0], [0, PH], [-hw, PH]], [archPts(w, h, x, 0.05).reverse()]), vanilla);
@@ -229,9 +229,11 @@ export function buildCottage(world, updaters, Q) {
     const surround = slab(polyShape(horseshoePts(w - 0.03, h - 0.015, 0.135, -0.05)), T + 0.17, { bevel: 0.05, seg: 4 }); surround.translate(0, 0, -(T + 0.17) / 2);
     add(d, surround, satin(0xfff0d2, { glow: 0.14 }));
     const door = slab(polyShape(archPts(w, h)), 0.11, { bevel: 0.03, seg: 4 }); door.translate(0, 0, -0.055);
-    add(d, door, pink);
+    leaf = group(g, [DOOR_X + w / 2 - 0.02, F + 0.05, D / 2 - T / 2]); leaf.userData.keep = true;
+    const body = group(leaf, [-(w / 2 - 0.02), 0, 0]);
+    add(body, door, pink);
     for (const side of [1, -1]) {
-      const f = group(d, [0, 0, side * 0.045], side > 0 ? 0 : Math.PI);
+      const f = group(body, [0, 0, side * 0.045], side > 0 ? 0 : Math.PI);
       const raised = satin(0xf8c8d1, { glow: 0.14 });
       add(f, slab(polyShape(roundRectPts(0.56, 0.44, 0.1, 0, 0.36)), 0.05, { bevel: 0.022 }), raised);
       add(f, slab(polyShape(archPts(0.56, 0.62, 0, 0.71)), 0.05, { bevel: 0.022, curve: 10 }), raised);
@@ -239,12 +241,13 @@ export function buildCottage(world, updaters, Q) {
       add(f, cyl(0.055, 0.06, 0.02, 20), gold, { p: [-side * 0.335, 0.66, 0.02], r: [Math.PI / 2, 0, 0] });
       add(f, ball(0.048, 18, 14), gold, { p: [-side * 0.335, 0.66, 0.07] });
     }
+    mergeStatic(leaf);
     // porch light: a little glass globe under a gold cap
     const lan = group(right, [x - w / 2 - 0.29, 1.36, T + 0.02]);
     add(lan, ball(0.05), gold, { p: [0, 0.13, 0], s: [1, 1, 0.5] });
     add(lan, new THREE.TorusGeometry(0.065, 0.014, 8, 16, Math.PI), gold, { p: [0, 0.13, 0.065], r: [0, Math.PI / 2, 0] });
     add(lan, turned([[0, 0.075], [0.03, 0.07], [0.075, 0.025], [0.08, 0]], 18), gold, { p: [0, 0.055, 0.13] });
-    add(lan, ball(0.07), lit(0xffcf85, 1.5), { p: [0, 0, 0.13], cast: false });
+    add(lan, ball(0.07), porch, { p: [0, 0, 0.13], cast: false });
   }
 
   /* ── Roof ─────────────────────────────────────────────────────────────── */
@@ -355,13 +358,10 @@ export function buildCottage(world, updaters, Q) {
     add(shell, rbox(0.72, 0.022, 0.4, 0.01), satin(CLAY.lavender), { p: [DOOR_X, DECK + 0.008, D / 2 + 0.34] });          // doormat
   }
 
-  const folding = [];                                   // [group, order]: tucks away before the walls open
-  const fold = (p, order, ry = 0) => { const f = group(g, p, ry); f.userData.keep = true; folding.push([f, order]); return f; };
-
   /* Striped awning, each stripe its own bowed strip of clay with a scalloped hem */
   {
     const AW = 1.98, depth = 1.18, drop = 0.4, n = 9, sw = AW / n, y0 = F + 2.13;
-    const f = fold([DOOR_X, y0, D / 2 + 0.03], 0);
+    const f = group(shell, [DOOR_X, y0, D / 2 + 0.03]);
     const top = [], P1 = [0.72, -0.05];
     for (let i = 0; i <= 16; i++) { const t = i / 16, a = (1 - t) ** 2, b = 2 * t * (1 - t), c = t * t; top.push([b * P1[0] + c * depth, b * P1[1] - c * drop]); }
     const under = top.map(([z, y], i) => { const q = top[Math.min(16, i + 1)], o = top[Math.max(0, i - 1)], l = Math.hypot(q[0] - o[0], q[1] - o[1]); return [z + ((q[1] - o[1]) / l) * 0.055, y - ((q[0] - o[0]) / l) * 0.055]; });
@@ -379,7 +379,6 @@ export function buildCottage(world, updaters, Q) {
       add(f, rod(0.05, h, 14), white, { p: [s * (AW / 2 - 0.09), DECK - y0, depth - 0.16] });
       add(f, turned([[0, 0], [0.085, 0.005], [0.095, 0.05], [0.06, 0.1], [0.05, 0.12]], 16), butter, { p: [s * (AW / 2 - 0.09), DECK - y0, depth - 0.16] });
     }
-    mergeStatic(f);
   }
 
   /* Rounded white fence with a gap for the steps */
@@ -393,127 +392,75 @@ export function buildCottage(world, updaters, Q) {
     };
     const newel = (f, x, z) => { add(f, rod(0.055, 0.44, 14), white, { p: [x, 0, z] }); add(f, ball(0.062), butter, { p: [x, 0.47, z] }); };
     const a = DOOR_X - 0.7, b = DOOR_X + 0.7;
-    const L = fold([0, DECK, 0], 1), Rr = fold([0, DECK, 0], 2);
+    const L = group(shell, [0, DECK, 0]), Rr = group(shell, [0, DECK, 0]);
     run(L, [-sx, fz], [a, fz]); run(L, [-sx, D / 2 + 0.2], [-sx, fz]); newel(L, -sx, fz); newel(L, a, fz); newel(L, -sx, D / 2 + 0.2);
     run(Rr, [b, fz], [sx, fz]); run(Rr, [sx, D / 2 + 0.2], [sx, fz]); newel(Rr, sx, fz); newel(Rr, b, fz); newel(Rr, sx, D / 2 + 0.2);
-    mergeStatic(L); mergeStatic(Rr);
   }
 
   /* Two tiny chairs and a tea table */
   {
-    const c1 = fold([-1.62, DECK, 2.46], 2), c2 = fold([-0.5, DECK, 2.46], 3), t = fold([-1.06, DECK, 2.6], 1);
+    const c1 = group(shell, [-1.62, DECK, 2.46]), c2 = group(shell, [-0.5, DECK, 2.46]), t = group(shell, [-1.06, DECK, 2.6]);
     chair(c1, [0, 0, 0], 0.4, CLAY.pink); chair(c2, [0, 0, 0], -0.4, CLAY.lavender);
     add(t, turned([[0, 0.4], [0.19, 0.398], [0.215, 0.375], [0.19, 0.35], [0.05, 0.335], [0.032, 0.2], [0.04, 0.08], [0.12, 0.03], [0.125, 0], [0, 0]], 26, 40), white);
     add(t, turned([[0, 0], [0.04, 0.002], [0.055, 0.05], [0.05, 0.1], [0.035, 0.09], [0, 0.085]], 16), satin(CLAY.peach), { p: [0, 0.4, 0] });
     for (let i = 0; i < 3; i++) { const a = i * 2.1; add(t, rod(0.007, 0.09, 6), satin(CLAY.leafDeep), { p: [Math.cos(a) * 0.02, 0.47, Math.sin(a) * 0.02] }); bloom(t, PETALS[i], [Math.cos(a) * 0.045, 0.56 + i * 0.012, Math.sin(a) * 0.045], { size: 0.75, tilt: [0.5, a, 0] }); }
-    [c1, c2, t].forEach(mergeStatic);
   }
 
   /* Topiaries either side of the steps */
   {
-    const a = fold([DOOR_X - 0.92, 0, PZ + 0.34], 3), b = fold([DOOR_X + 0.92, 0, PZ + 0.34], 4);
+    const a = group(shell, [DOOR_X - 0.92, 0, PZ + 0.34]), b = group(shell, [DOOR_X + 0.92, 0, PZ + 0.34]);
     topiary(a, [0, 0, 0], CLAY.lavender, CLAY.pink, 5); topiary(b, [0, 0, 0], CLAY.butter, CLAY.white, 8);
-    mergeStatic(a); mergeStatic(b);
   }
 
-  /* ── Interior ─────────────────────────────────────────────────────────── */
+  /* ── The hall, as far as it shows through the open door ───────────────── */
   {
-    const floorTex = TX.checkTexture(); floorTex.wrapS = floorTex.wrapT = THREE.RepeatWrapping; floorTex.repeat.set(1.35, 1.05);
-    add(shell, new THREE.PlaneGeometry(W - 2 * T + 0.1, D - 2 * T + 0.1), clay(0xffffff, { map: floorTex, roughness: 0.8 }), { p: [0, F + 0.006, 0], r: [-Math.PI / 2, 0, 0], cast: false });
-    const paper = TX.wallpaperTexture(); paper.wrapS = paper.wrapT = THREE.RepeatWrapping; paper.repeat.set(2.1, 1.1);
-    add(shell, new THREE.PlaneGeometry(W - 2 * T + 0.1, H), clay(0xffffff, { map: paper, bumpScale: 0.15 }), { p: [0, F + H / 2, -D / 2 + T + 0.012], cast: false });
-    add(shell, rbox(W - 2 * T, 0.7, 0.05, 0.02), white, { p: [0, F + 0.35, -D / 2 + T + 0.03], cast: false });
-    for (let i = 0; i < 9; i++) add(shell, slab(polyShape(roundRectPts(0.36, 0.46, 0.06)), 0.03, { bevel: 0.012, seg: 2 }), vanilla, { p: [-1.8 + i * 0.45, F + 0.35, -D / 2 + T + 0.045], cast: false });
-    add(shell, rbox(W - 2 * T, 0.07, 0.08, 0.03), butter, { p: [0, F + 0.73, -D / 2 + T + 0.045], cast: false });
-    // flat ceiling with soft beams, which also hides the roof space
-    add(shell, rbox(W - 0.24, 0.06, D - 0.24, 0.02), white, { p: [0, WALL - 0.03, 0], cast: false });
-    for (const x of [-1.2, 0, 1.2]) add(shell, rbox(0.14, 0.12, D - 0.4, 0.05), peach, { p: [x, WALL - 0.1, -0.05], cast: false });
-    add(shell, turned([[0, 0.034], [1.02, 0.034], [1.08, 0.018], [1.06, 0]], 48), satin(CLAY.pink), { p: [0.1, F + 0.006, 0.25], cast: false });
-    add(shell, new THREE.CircleGeometry(1.03, 48), clay(0xffffff, { map: TX.rugTexture(), bumpScale: 0.6 }), { p: [0.1, F + 0.046, 0.25], r: [-Math.PI / 2, 0, 0], cast: false });
-  }
-  {                                                     // armchair
-    const ch = group(shell, [-1.25, F, -0.7], 0.55), fab = satin(CLAY.lavender, { bumpScale: 0.5 });
-    add(ch, rbox(0.86, 0.32, 0.76, 0.14, 5), fab, { p: [0, 0.3, 0] });
-    add(ch, rbox(0.86, 0.8, 0.26, 0.13, 5), fab, { p: [0, 0.68, -0.28], r: [-0.08, 0, 0] });
-    for (const s of [-1, 1]) add(ch, rbox(0.23, 0.5, 0.74, 0.11, 5), fab, { p: [s * 0.44, 0.42, 0.01] });
-    add(ch, slab(polyShape(heartPts(0.42)), 0.15, { bevel: 0.07, seg: 5 }), pink, { p: [0, 0.68, -0.12], r: [-0.22, 0, 0.08] });
-    for (const sx of [-1, 1]) for (const sz of [-1, 1]) add(ch, rod(0.036, 0.18), peach, { p: [sx * 0.32, 0, sz * 0.27] });
-  }
-  {                                                     // side table + lamp
-    const st = group(shell, [1.52, F, -0.55]);
-    add(st, turned([[0, 0.63], [0.29, 0.628], [0.32, 0.6], [0.29, 0.57], [0.06, 0.55], [0.045, 0.3], [0.06, 0.1], [0.19, 0.04], [0.2, 0], [0, 0]], 28, 44), peach);
-    add(st, turned([[0, 0], [0.085, 0.005], [0.105, 0.08], [0.05, 0.17], [0.02, 0.2], [0.018, 0.34]], 20), white, { p: [-0.05, 0.63, 0] });
-    add(st, turned([[0.21, 0], [0.2, 0.05], [0.14, 0.2], [0.1, 0.27]], 24), lit(0xffcf98, 1.05, { side: THREE.DoubleSide }), { p: [-0.05, 0.9, 0], cast: false });
-    add(st, rbox(0.2, 0.04, 0.15, 0.012), satin(CLAY.sage), { p: [0.14, 0.655, 0.09], r: [0, 0.3, 0] });
-    add(st, rbox(0.18, 0.035, 0.14, 0.012), pink, { p: [0.14, 0.692, 0.09], r: [0, 0.1, 0] });
-  }
-  {                                                     // wall shelf with souvenirs
-    const sh = group(shell, [-1.25, F + 1.55, -D / 2 + T + 0.14]);
-    add(sh, rbox(1.0, 0.055, 0.24, 0.026, 4), peach);
-    let x = -0.42;
-    [CLAY.lavender, CLAY.pink, CLAY.butter, CLAY.sage, CLAY.peach].forEach((c, i) => { const w = 0.055 + (i % 2) * 0.02, h = 0.2 + (i % 3) * 0.03; add(sh, rbox(w, h, 0.15, 0.014), satin(c), { p: [x + w / 2 + (i === 4 ? 0.025 : 0), 0.025 + h / 2, 0], r: [0, 0, i === 4 ? 0.2 : 0] }); x += w + 0.008; });
-    add(sh, ball(0.088, 20, 16), satin(0xa9bde0), { p: [0.2, 0.16, 0] });
-    add(sh, new THREE.TorusGeometry(0.102, 0.009, 8, 26, Math.PI), gold, { p: [0.2, 0.16, 0], r: [0, 0, -Math.PI / 2 + 0.4] });
-    add(sh, turned([[0, 0.05], [0.02, 0.045], [0.05, 0.01], [0.055, 0]], 16), gold, { p: [0.2, 0.026, 0] });
-    add(sh, turned([[0, 0.15], [0.012, 0.145], [0.045, 0.05], [0.06, 0.01], [0, 0]], 16), white, { p: [0.4, 0.027, 0] });     // a tiny clay mountain
+    const z = -0.35, w = 1.9, hall = group(shell, [DOOR_X - 0.1, F, 0]);
+    add(hall, new THREE.PlaneGeometry(w, D / 2 - T - z), clay(0xffffff, { map: TX.woodTexture({ base: '#dcae80', dark: '#a9764c', light: '#efcda0', planks: 6, seed: 12 }) }), { p: [0, 0.006, (D / 2 - T + z) / 2], r: [-Math.PI / 2, 0, 0], cast: false });
+    const paper = TX.wallpaperTexture(); paper.wrapS = paper.wrapT = THREE.RepeatWrapping; paper.repeat.set(1, 1.15);
+    const papered = clay(0xffffff, { map: paper, bumpScale: 0.15, emissive: 0xffc98c, emissiveIntensity: 0.14 });
+    add(hall, new THREE.PlaneGeometry(w, H), papered, { p: [0, H / 2, z], cast: false });
+    for (const s of [-1, 1]) add(hall, new THREE.PlaneGeometry(D / 2 - T - z, H), papered, { p: [s * w / 2, H / 2, (D / 2 - T + z) / 2], r: [0, -s * Math.PI / 2, 0], cast: false });
+    add(hall, rbox(w, 0.06, D / 2 - T - z, 0.02), white, { p: [0, H - 0.05, (D / 2 - T + z) / 2], cast: false });
+    add(hall, rbox(w, 0.6, 0.05, 0.02), white, { p: [0, 0.3, z + 0.02], cast: false }); add(hall, rbox(w, 0.06, 0.08, 0.026), peach, { p: [0, 0.62, z + 0.035], cast: false });
+    // a small table with a lamp left on
+    add(hall, turned([[0, 0.63], [0.23, 0.628], [0.25, 0.6], [0.23, 0.57], [0.06, 0.55], [0.045, 0.3], [0.06, 0.1], [0.17, 0.04], [0.18, 0], [0, 0]], 28, 44), peach, { p: [0.2, 0, z + 0.32] });
+    add(hall, turned([[0, 0], [0.085, 0.005], [0.105, 0.08], [0.05, 0.17], [0.02, 0.2], [0.018, 0.34]], 20), white, { p: [0.2, 0.63, z + 0.32] });
+    add(hall, turned([[0.21, 0], [0.2, 0.05], [0.14, 0.2], [0.1, 0.27]], 24), reading, { p: [0.2, 0.9, z + 0.32], cast: false });
   }
 
-  /* The empty frame, waiting for the next adventure */
-  const frame = group(g, [0.25, F + 1.5, -D / 2 + T + 0.03]);
-  frame.scale.setScalar(1.2); frame.userData.keep = true;
-  {
-    const fw = 1.1, fh = 0.86, gilt = brass({ color: 0xe2b65c, roughness: 0.5, metalness: 0.6 });
-    add(frame, slab(cutShape(roundRectPts(fw, fh, 0.1), [roundRectPts(fw - 0.17, fh - 0.17, 0.05).reverse()]), 0.07, { bevel: 0.032, seg: 4 }), gilt, { p: [0, 0, 0] });
-    const [c, x] = TX.makeCanvas(512, 384);
-    x.drawImage(TX.paperCanvas(256, { base: '#f7eedd' }), 0, 0, 512, 512);
-    x.strokeStyle = 'rgba(113,132,165,0.55)'; x.setLineDash([10, 10]); x.lineWidth = 3;
-    x.strokeRect(70, 60, 372, 264);
-    const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace;
-    add(frame, new THREE.PlaneGeometry(fw - 0.12, fh - 0.12), new THREE.MeshStandardMaterial({ map: tex, roughness: 0.95 }), { p: [0, 0, 0.012], cast: false });
-    const plaque = TX.labelTexture(CONFIG.nextAdventure.plaque, { w: 768, h: 96, bg: '#efcf8f', color: '#4a3a22', font: 'italic 500 46px "Cormorant Garamond", Georgia, serif', paper: false });
-    add(frame, rbox(0.96, 0.14, 0.03, 0.013), gilt, { p: [0, -fh / 2 - 0.13, 0.004], cast: false });
-    add(frame, new THREE.PlaneGeometry(0.9, 0.112), new THREE.MeshStandardMaterial({ map: plaque, roughness: 0.6 }), { p: [0, -fh / 2 - 0.13, 0.021], cast: false });
-    frame.userData.hit = hitBox(frame, fw + 0.2, fh + 0.45, 0.3, [0, -0.08, 0.1]);
-  }
-
-  mergeStatic(shell); mergeStatic(left); mergeStatic(right);
+  mergeStatic(shell);
   contact(g, W + 2.4, D + 2.6, { p: [0, 0, 0.1], strength: 0.75 });
   contact(g, W + 1.4, 2.6, { p: [0, 0, 2.9], strength: 0.6 });
 
   const hit = hitBox(g, W + 0.5, WALL + ROOF.ridge + 0.2, D + 1.7, [0, (WALL + ROOF.ridge) / 2, 0.65]);
 
-  // One light does two jobs: it is the porch lamp while the house is shut and the
-  // living-room lamp once it opens. Point lights are the costliest thing in the scene.
-  const PORCH = new THREE.Vector3(DOOR_X - 0.42, F + 1.26, D / 2 + 0.78), ROOM = new THREE.Vector3(0.77, F + 1.45, 0.3);
-  const home = new THREE.PointLight(0xffca8e, 1.7, 9, 2);
-  home.position.copy(PORCH);
+  const home = new THREE.PointLight(0xffca8e, 1.7, 9, 2);                                 // the porch lamp
+  home.position.set(DOOR_X - 0.42, F + 1.26, D / 2 + 0.78);
   g.add(home);
   world.parts.homeLight = home;
 
-  let openK = 0;
-  function setOpen(k) {
-    openK = k;
-    for (const [f, order] of folding) {
-      const t = 1 - smooth(order * 0.035, 0.26 + order * 0.035, k);
-      const c = 1.4, u = t - 1, s = t <= 0 ? 0 : 1 + (c + 1) * u * u * u + c * u * u;      // a small bounce as pieces pop up
-      f.visible = s > 0.01;
-      f.scale.setScalar(Math.max(0.001, s));
-    }
-    const swing = smooth(0.3, 1, k) * 1.92;
-    left.rotation.y = -swing; right.rotation.y = swing;
-    const inward = smooth(0.12, 0.6, k);
-    home.position.lerpVectors(PORCH, ROOM, inward);
-    home.intensity = 1.7 + 0.9 * inward - 1.9 * Math.sin(inward * Math.PI) * 0.7;        // dips as it passes through the wall
+  let ajar = 0;
+  const PANE = [new THREE.Color(0.62, 0.86, 1.35), pane.color.clone()];                  // sky in the glass by day, lamplight by night
+  function setLamp(k) {
+    home.intensity = 1.7 * lerp(0.12, 1, k);
+    pane.color.lerpColors(PANE[0], PANE[1], k); porch.emissiveIntensity = lerp(0.35, 1.5, k); reading.emissiveIntensity = lerp(0.6, 1.05, k);
+  }
+  /* 0 shut, 1 wide open. */
+  function setDoor(k) {
+    if (k === ajar) return;
+    ajar = k; leaf.rotation.y = -k * 1.65;
     if (world.parts.key) world.parts.key.shadow.needsUpdate = true;
   }
 
   const eave = ROOF.eave, ex = ROOF_LEN / 2 - 0.02;
   return {
-    group: g, hit, frame, frameHit: frame.userData.hit, frameAnchor: new THREE.Vector3(0.25, F + 1.5, -D / 2 + T + 0.2),
-    setOpen, get open() { return openK; },
+    group: g, hit, setDoor, setLamp, get door() { return ajar; },
     eave: { x: ex, y: WALL + eave.y - 0.07, z: eave.z + 0.14 },
-    door: new THREE.Vector3(DOOR_X, F + 0.42, D / 2 + 0.3), steps: new THREE.Vector3(DOOR_X, 0, PZ + 0.95),
-    look: new THREE.Vector3(0, 1.45, -0.6), view: new THREE.Vector3(0, 1.62, 7.2),
+    knock: new THREE.Vector3(DOOR_X, F + 0.42, D / 2 + 0.3), steps: new THREE.Vector3(DOOR_X, 0, PZ + 0.95),
+    look: new THREE.Vector3(DOOR_X, F + 0.95, D / 2 - 1.2), doorstep: new THREE.Vector3(DOOR_X - 0.06, F + 1.06, D / 2 + 1.05),      // someone about to walk in
+    entry: { x: DOOR_X, wall: D / 2, porch: 3.12 },
+    /* How high the floor is at a point of the ground plan: the hall, the sill, the porch and its two steps. */
+    tread(x, z) { if (z < D / 2 - T - 0.04) return F + 0.006; if (z < D / 2 + 0.07) return F + 0.05; if (z < 3.17) return 0.245; if (Math.abs(x - DOOR_X) > 0.72) return 0; return z < 3.55 ? 0.16 : z < 3.87 ? 0.08 : 0; },
     chimney: new THREE.Vector3(CH[0], CH[1] + 0.4, CH[2]), height: WALL + ROOF.ridge,
   };
 }

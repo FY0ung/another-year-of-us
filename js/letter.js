@@ -1,6 +1,6 @@
 // Chapter 06: the sealed envelope and the letter inside it.
 import { CONFIG } from './config.js';
-import { $, el, motion, session, store } from './util.js';
+import { $, el, motion, session } from './util.js';
 import { audio } from './audio.js';
 
 const L = CONFIG.letter;
@@ -8,7 +8,7 @@ const STAR = '<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 12c1.600 
 
 export function createLetter({ onOpened, onClose }) {
   const overlay = $('#letter'), stage = $('#letter-stage');
-  let envelope, paper, timers = [];
+  let envelope, paper, timers = [], closing = 0;
   const later = (fn, ms) => timers.push(setTimeout(fn, motion.reduced ? Math.min(ms, 60) : ms));
 
   function build() {
@@ -46,7 +46,6 @@ export function createLetter({ onOpened, onClose }) {
       envelope.dataset.state = 'gone';
       paper.hidden = false;
       requestAnimationFrame(() => requestAnimationFrame(() => paper.classList.add('show')));
-      store.state.letterOpened = true; store.save();
       session.publish('letter:opened', {});
       onOpened && onOpened();
     }, 2500);
@@ -58,14 +57,14 @@ export function createLetter({ onOpened, onClose }) {
   return {
     open() {
       build();
-      overlay.hidden = false;
+      clearTimeout(closing); overlay.hidden = false;
       requestAnimationFrame(() => overlay.classList.add('show'));
       setTimeout(() => envelope.querySelector('.seal').focus({ preventScroll: true }), 450);
     },
     close() {
       overlay.classList.remove('show');
       timers.forEach(clearTimeout); timers = [];
-      setTimeout(() => { overlay.hidden = true; }, 400);
+      closing = setTimeout(() => { overlay.hidden = true; }, 400);
     },
     get isOpen() { return !overlay.hidden; },
   };

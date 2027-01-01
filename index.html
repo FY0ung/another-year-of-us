@@ -16,7 +16,7 @@
   <link rel="preload" href="assets/loader/house.webp" as="image" type="image/webp" fetchpriority="high">
   <link rel="modulepreload" href="vendor/three/build/three.core.js" data-kb="290">
   <link rel="modulepreload" href="vendor/three/build/three.module.js" data-kb="131">
-  <link rel="modulepreload" href="js/main.js" data-kb="15">
+  <link rel="modulepreload" href="js/main.js" data-kb="27">
   <link rel="modulepreload" href="vendor/three/examples/jsm/controls/OrbitControls.js" data-kb="8">
   <link rel="modulepreload" href="vendor/three/examples/jsm/postprocessing/EffectComposer.js" data-kb="2">
   <link rel="modulepreload" href="vendor/three/examples/jsm/shaders/CopyShader.js" data-kb="1">
@@ -31,23 +31,34 @@
   <link rel="modulepreload" href="js/config.js" data-kb="2">
   <link rel="modulepreload" href="js/memories.js" data-kb="3">
   <link rel="modulepreload" href="js/util.js" data-kb="2">
-  <link rel="modulepreload" href="js/textures.js" data-kb="6">
+  <link rel="modulepreload" href="js/textures.js" data-kb="4">
   <link rel="modulepreload" href="js/world.js" data-kb="9">
   <link rel="modulepreload" href="vendor/three/examples/jsm/utils/BufferGeometryUtils.js" data-kb="9">
-  <link rel="modulepreload" href="js/kit.js" data-kb="5">
+  <link rel="modulepreload" href="js/kit.js" data-kb="6">
   <link rel="modulepreload" href="vendor/three/examples/jsm/geometries/RoundedBoxGeometry.js" data-kb="2">
-  <link rel="modulepreload" href="js/cottage.js" data-kb="12">
+  <link rel="modulepreload" href="js/cottage.js" data-kb="11">
   <link rel="modulepreload" href="js/props.js" data-kb="7">
+  <link rel="modulepreload" href="js/characters.js" data-kb="13">
+  <link rel="modulepreload" href="js/character-looks.js" data-kb="3">
+  <link rel="modulepreload" href="js/life.js" data-kb="15">
+  <link rel="modulepreload" href="js/life-paths.js" data-kb="7">
+  <link rel="modulepreload" href="js/life-places.js" data-kb="7">
+  <link rel="modulepreload" href="js/walk-keys.js" data-kb="1">
+  <link rel="modulepreload" href="js/doorways.js" data-kb="2">
+  <link rel="modulepreload" href="js/life-motion.js" data-kb="10">
+  <link rel="modulepreload" href="js/life-faces.js" data-kb="2">
   <link rel="modulepreload" href="js/lovebook.js" data-kb="10">
   <link rel="modulepreload" href="js/fireworks.js" data-kb="5">
-  <link rel="modulepreload" href="js/audio.js" data-kb="3">
-  <link rel="modulepreload" href="js/polaroid.js" data-kb="4">
-  <link rel="modulepreload" href="js/scrapbook.js" data-kb="15">
+  <link rel="modulepreload" href="js/audio.js" data-kb="4">
+  <link rel="modulepreload" href="js/scrapbook.js" data-kb="16">
   <link rel="modulepreload" href="js/photos.generated.js" data-kb="1">
   <link rel="modulepreload" href="js/scrapbook-art.js" data-kb="8">
   <link rel="modulepreload" href="js/dioramas.js" data-kb="14">
   <link rel="modulepreload" href="js/memory-desk.js" data-kb="6">
   <link rel="modulepreload" href="js/clocks.js" data-kb="3">
+  <link rel="modulepreload" href="js/time.js" data-kb="1">
+  <link rel="modulepreload" href="js/daylight.js" data-kb="5">
+  <link rel="modulepreload" href="js/astro.js" data-kb="1">
   <link rel="modulepreload" href="js/letter.js" data-kb="1">
   <style>
     /* The loading screen is written into the page so it can be drawn before any other file arrives.
@@ -79,9 +90,9 @@
     #loader button { min-height: 48px; margin-top: 14px; padding: 0 24px; border: 0; border-radius: 24px; background: #fffaf3; color: #463650; font: 600 1rem "Nunito Sans", system-ui, sans-serif; box-shadow: 0 2px 0 #ead0c4, 0 8px 20px rgba(120, 60, 85, .25); cursor: pointer; }
     #loader button:focus-visible { outline: 3px solid #a8476f; outline-offset: 3px; } #loader [hidden] { display: none; }
     @media (max-height: 520px) { #loader { --size: 46vh; } #loader .ld-words { margin-top: 10px; min-height: 4em; } #loader #loader-text { max-width: 92vw; font-size: 1.25rem; } #loader button { margin-top: 8px; } }
-    /* leaving: dusk turns to night while the little house drifts onto the real one */
-    #loader.done { pointer-events: none; } #loader.done .ld-sky { opacity: 0; transition: opacity .75s ease-in-out .4s; } #loader.done .ld-words { opacity: 0; transition: opacity .3s ease; }
-    #loader.done .ld-home { opacity: 0; transition: transform .95s cubic-bezier(.45, 0, .2, 1), opacity .45s ease .75s; } #loader.done .ld-star, #loader.done .ld-heart, #loader.done .ld-meet { opacity: 0; transition: opacity .35s ease; }
+    /* leaving: the dusk clears while the little house drifts onto the real one */
+    #loader.done { pointer-events: none; } #loader.done .ld-sky { opacity: 0; transition: opacity .6s ease-in-out; } #loader.done .ld-words { opacity: 0; transition: opacity .3s ease; }
+    #loader.done .ld-home { opacity: 0; transition: transform .75s cubic-bezier(.45, 0, .2, 1), opacity .4s ease .5s; } #loader.done .ld-star { opacity: 0; transition: opacity .35s ease; }
     @keyframes ld-arrive { from { opacity: 0; transform: translateY(4%) scale(.9); } } @keyframes ld-twinkle { to { opacity: .45; transform: scale(.8); } }
     @keyframes ld-drift { to { transform: translateX(5vmax); } } @keyframes ld-spark { 0% { opacity: 0; transform: scale(.2); } 35% { opacity: 1; transform: scale(1.1) rotate(12deg); } 100% { opacity: 0; transform: scale(1.5) rotate(30deg); } }
     /* calmer motion: the same picture, already lit and still */
@@ -203,56 +214,40 @@
       return {
         step: to,
         fail: fail,
-        /* The world is ready. Resolves when it should begin, well under a second later; a tap or a key begins it at once.
-           `where` gives the real cottage's place on screen, for the little one to settle into. */
+        /* The world is ready, so the loading screen leaves at once; the hearts meet on the way out.
+           `where` gives the real cottage's place on screen, for the little one to settle into.
+           False if a style sheet is missing: the way to try again stays on screen. */
         ready: function (where) {
-          if (state === 'ready') return Promise.resolve();
-          if (state === 'failed') return new Promise(function () {});      // a style sheet is missing: keep the way to try again on screen
+          if (state !== 'loading') return state === 'ready';
           state = 'ready'; clearInterval(watch); retry.hidden = true; at = 1;
           timers.forEach(clearTimeout); lights();
           stars.concat(hearts).forEach(function (n) { n.classList.add('on'); });
-          hearts.forEach(function (h) { h.style.transitionDuration = '.5s, .25s'; }); place(1);
+          hearts.forEach(function (h) { h.style.transitionDuration = '.4s, .25s'; }); place(1);
           say('Our little world is ready.', true);
-          setTimeout(function () { home.classList.add('met'); }, 380);
-          return new Promise(function (go) {
-            var timer = setTimeout(end, still ? 350 : 700);
-            function end() {
-              if (leave) return; leave = true; clearTimeout(timer);
-              window.removeEventListener('pointerdown', end); window.removeEventListener('keydown', end);
-              var r = null; try { r = !still && where && where(); } catch (e) { /* it simply fades */ }
-              if (r) { var b = home.getBoundingClientRect(), k = r.width / (b.width * 0.64); home.style.transformOrigin = '47.500% 76%'; home.style.transform = 'translate(' + (r.x - b.left - b.width * 0.475) + 'px,' + (r.y - b.top - b.height * 0.76) + 'px) scale(' + k + ')'; }
-              root.classList.add('done');
-              document.querySelector('meta[name="theme-color"]').content = '#141a33';
-              setTimeout(function () { root.remove(); }, still ? 350 : 1250);
-              go();
-            }
-            window.addEventListener('pointerdown', end); window.addEventListener('keydown', end);
-          });
+          home.classList.add('met');
+          var r = null; try { r = !still && where && where(); } catch (e) { /* it simply fades */ }
+          if (r) { var b = home.getBoundingClientRect(), k = r.width / (b.width * 0.64); home.style.transformOrigin = '47.500% 76%'; home.style.transform = 'translate(' + (r.x - b.left - b.width * 0.475) + 'px,' + (r.y - b.top - b.height * 0.76) + 'px) scale(' + k + ')'; }
+          root.classList.add('done');
+          document.querySelector('meta[name="theme-color"]').content = '#141a33';
+          setTimeout(function () { root.remove(); }, still ? 350 : 950);
+          return true;
         },
       };
     })();
   </script>
 
   <!-- after the loading screen, so that it never waits for them -->
-  <link rel="stylesheet" href="css/style.css" data-kb="9">
+  <link rel="stylesheet" href="css/style.css" data-kb="8">
   <link rel="stylesheet" href="css/timeline.css" data-kb="7">
   <link rel="stylesheet" href="css/lovebook.css" data-kb="3">
   <link rel="stylesheet" href="css/ui.css" data-kb="4">
   <link rel="stylesheet" href="css/desk.css" data-kb="1">
   <link rel="stylesheet" href="css/phone.css" data-kb="4">
 
-  <canvas id="scene" aria-label="A tiny cottage on a hill under a night sky. Use the labelled buttons to explore." role="img"></canvas>
+  <canvas id="scene" aria-label="A tiny cottage on a hill. Use the labelled buttons to explore." role="img"></canvas>
   <div id="starfield-fallback" aria-hidden="true"></div>
 
   <div id="veil" aria-hidden="true"></div>
-  <div id="flash" aria-hidden="true"></div>
-
-  <!-- Chapter 01 -->
-  <section id="intro" hidden aria-label="Invitation">
-    <div id="intro-lines" aria-live="polite"></div>
-    <button id="enter" class="btn primary" hidden>Enter Our World</button>
-    <button id="skip" class="link-btn" hidden>Skip intro</button>
-  </section>
 
   <!-- Persistent interface -->
   <div id="hud" hidden>
@@ -282,49 +277,12 @@
     <div id="hotspots"></div>
     <nav id="dock" aria-label="Chapters"></nav>
     <p id="hint" aria-hidden="true"></p>
+    <div aria-live="polite"><button id="ask" type="button" disabled></button></div>
   </div>
 
   <div id="caption" aria-live="polite"></div>
   <div id="whisper" role="status" aria-live="polite"></div>
   <div id="sky-wishes" aria-live="polite"></div>
-
-  <!-- Chapter 03 -->
-  <aside id="booth" class="paper panel" hidden aria-label="Polaroid booth">
-    <p class="eyebrow">Chapter 03</p>
-    <h2>Our Little Polaroid Booth</h2>
-    <p class="note">Choose a memory, then press the shutter.</p>
-    <div id="booth-photos" role="radiogroup" aria-label="Choose a photograph"></div>
-    <label class="file-pick">
-      <input type="file" id="booth-file" accept="image/*">
-      <span>Use a photo from this device</span>
-    </label>
-    <button id="booth-shoot" class="btn primary wide">
-      <span class="dot" aria-hidden="true"></span> Press the shutter
-    </button>
-    <p class="fine">Photos stay on this device. Nothing is uploaded.</p>
-  </aside>
-
-  <div id="print-stage" hidden role="dialog" aria-label="Your Polaroid">
-    <div class="polaroid-wrap">
-      <div id="polaroid" class="polaroid">
-        <div class="print">
-          <canvas id="polaroid-photo" width="720" height="720" role="img" aria-label="The photograph, developing"></canvas>
-          <div class="develop" aria-hidden="true"></div>
-          <div class="glare" aria-hidden="true"></div>
-        </div>
-        <p id="polaroid-caption" class="cap"></p>
-      </div>
-    </div>
-    <div class="print-controls paper">
-      <label for="caption-input">Caption</label>
-      <input id="caption-input" type="text" maxlength="42" placeholder="write something small…" autocomplete="off">
-      <div class="row">
-        <button id="download" class="btn primary">Download PNG</button>
-        <button id="again" class="btn quiet">Take another</button>
-      </div>
-      <p id="print-status" class="fine" aria-live="polite"></p>
-    </div>
-  </div>
 
   <!-- Chapter 05 -->
   <section id="wish" hidden aria-label="Make a wish">
@@ -368,16 +326,6 @@
     <div id="letter-stage"></div>
   </div>
 
-  <div id="lock" class="paper note-card" hidden role="dialog" aria-label="The letter is sealed">
-    <h2>Sealed, for now</h2>
-    <p id="lock-text"></p>
-    <ul id="lock-list"></ul>
-    <div class="row">
-      <button id="lock-close" class="btn primary">I'll keep exploring</button>
-      <button id="lock-anyway" class="btn quiet">Open it anyway</button>
-    </div>
-  </div>
-
   <!-- Two clocks -->
   <div id="clocks" class="paper note-card clocks" hidden role="dialog" aria-label="Two clocks, one moment">
     <button id="clocks-close" class="x" aria-label="Close">
@@ -404,7 +352,7 @@
   <!-- No WebGL -->
   <div id="fallback" class="paper note-card" hidden role="alert">
     <h2>The little world couldn't be drawn</h2>
-    <p>This device or browser has 3D graphics (WebGL) turned off, so the cottage and the fireworks can't appear. The scrapbook, the Polaroid booth, the letter and the clocks still work from the menu below.</p>
+    <p>This device or browser has 3D graphics (WebGL) turned off, so the cottage and the fireworks can't appear. The scrapbook, the letter and the clocks still work from the menu below.</p>
     <button id="fallback-ok" class="btn primary">Show me what works</button>
   </div>
 

@@ -83,11 +83,8 @@ export const bus = {
 /* Local progress. Kept on this device only. */
 const KEY = 'ats.progress.v1';
 const defaults = () => ({
-  introSeen: false,
-  discovered: {},            // { booth: true, scrapbook: true, ... }
   memoriesSeen: {},          // { 'memory-id': true }
   fireworks: 0,
-  letterOpened: false,
   wishes: [],                // [{ text, style, at }]
   found: {},                 // hidden surprises
   countdownFollows: null,
@@ -137,8 +134,3 @@ export function el(tag, attrs = {}, children = []) {
   for (const c of [].concat(children)) if (c != null) node.append(c);
   return node;
 }
-
-/* Time, with an optional ?now=2026-12-31T16:59:50Z override for testing midnight. */
-const nowParam = new URLSearchParams(location.search).get('now');
-const offset = nowParam && !Number.isNaN(Date.parse(nowParam)) ? Date.parse(nowParam) - Date.now() : 0;
-export const nowMs = () => Date.now() + offset;

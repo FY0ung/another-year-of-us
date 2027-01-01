@@ -9,8 +9,8 @@ import { ART, drawing, desk, thread, route, starThread, STAR4, HEART, POPUP_FLAT
 import { createDioramas, DIORAMAS } from './dioramas.js';
 import { createLoveBook } from './lovebook.js';
 import { createMemoryDesk } from './memory-desk.js';
-import { zoneOffset } from './clocks.js';
-import { $, el, motion, nowMs, session, store } from './util.js';
+import { nowMs, zoneOffset } from './time.js';
+import { $, el, motion, session, store } from './util.js';
 import { audio } from './audio.js';
 
 const SB = CONFIG.scrapbook;
@@ -402,7 +402,7 @@ export function createScrapbook({ onProgress, onClose }) {
   const overlay = $('#book'), stage = $('#book-stage'), posEl = $('#book-pos');
   const prev = $('#book-prev'), next = $('#book-next'), bar = $('#book-progress');
   const viewer = createViewer(overlay), table = createMemoryDesk(overlay);
-  let mode = null, list = [], leaves = [], sheets = [], p = 0, count = 0, built = false, turning = 0, popTimer = 0, clockTimer = 0, leafTimer = 0, kept = null;
+  let mode = null, list = [], leaves = [], sheets = [], p = 0, count = 0, built = false, turning = 0, popTimer = 0, clockTimer = 0, leafTimer = 0, closing = 0, kept = null;
   let body;                                                  // the physical book, made on first opening; null without WebGL
   const lastPage = () => (mode === 'spread' ? count : count - 1);
   const stateAt = (n) => (n === 0 ? 'front' : n === lastPage() ? 'back' : 'open');
@@ -637,7 +637,7 @@ export function createScrapbook({ onProgress, onClose }) {
 
   return {
     open() {
-      overlay.hidden = false;
+      clearTimeout(closing); overlay.hidden = false; p = 0; kept = null;                       // the cover, every time
       clearInterval(clockTimer); clockTimer = setInterval(() => tickClocks(stage), 5000);
       if (!built || wantMode() !== mode) build(); else { if (body) { body.resize(); body.show(stateAt(p), p / lastPage(), { animate: false }); } layout(false); }
       requestAnimationFrame(() => overlay.classList.add('show'));
@@ -647,7 +647,7 @@ export function createScrapbook({ onProgress, onClose }) {
     close() {
       overlay.classList.remove('show');
       closePopup(); clearInterval(clockTimer); if (viewer.isOpen) viewer.close();
-      setTimeout(() => { overlay.hidden = true; if (body) body.sleep(); }, 400);
+      closing = setTimeout(() => { overlay.hidden = true; if (body) body.sleep(); }, 400);
     },
     go,
     get isOpen() { return !overlay.hidden; },

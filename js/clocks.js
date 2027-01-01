@@ -1,43 +1,10 @@
-// Two clocks and the New Year countdown. All zone maths goes through Intl:
-// offsets, the gap between the two places and each midnight are derived from
-// the IANA zones in config.js, never from a hard-coded number of hours.
+// Two clocks and the New Year countdown. Offsets, the gap between the two places and
+// each midnight are derived from the IANA zones in config.js, through js/time.js.
 import { CONFIG } from './config.js';
-import { $, $$, el, nowMs, store } from './util.js';
+import { $, $$, el, store } from './util.js';
+import { nowMs, partsOf, validZone, zonedToUtc, zoneOffset } from './time.js';
 
-function validZone(tz, fallback) {
-  try { new Intl.DateTimeFormat('en', { timeZone: tz }); return tz; } catch {
-    console.warn(`Unknown time zone "${tz}", using ${fallback}.`);
-    return fallback;
-  }
-}
-
-const fmtCache = new Map();
-function partsOf(tz, ms) {
-  let f = fmtCache.get(tz);
-  if (!f) {
-    f = new Intl.DateTimeFormat('en-GB', { timeZone: tz, hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit', weekday: 'short', hour: '2-digit', minute: '2-digit', second: '2-digit' });
-    fmtCache.set(tz, f);
-  }
-  const o = {};
-  for (const p of f.formatToParts(new Date(ms))) o[p.type] = p.value;
-  return o;
-}
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];   // display only
-
-/* How far ahead of UTC a zone is at a given instant, in ms. */
-export function zoneOffset(tz, ms) {
-  const p = partsOf(tz, ms);
-  const asUTC = Date.UTC(+p.year, +p.month - 1, +p.day, +p.hour, +p.minute, +p.second);
-  return asUTC - Math.floor(ms / 1000) * 1000;
-}
-
-/* The instant at which a wall-clock time occurs in a zone. */
-export function zonedToUtc(tz, y, mo, d, h = 0, mi = 0, s = 0) {
-  const wall = Date.UTC(y, mo, d, h, mi, s);
-  let t = wall - zoneOffset(tz, wall);
-  t = wall - zoneOffset(tz, t);                       // second pass settles DST edges
-  return t;
-}
 
 const pad = (n) => String(Math.floor(n)).padStart(2, '0');
 function hms(ms) {

@@ -77,14 +77,6 @@ export function windowGlowTexture(size = 128) {
   return toTexture(c);
 }
 
-/* Two-tone check for the cottage floor. */
-export function checkTexture(a = '#fff2dc', b = '#f6cfc6', n = 8, size = 256) {
-  const [c, g] = makeCanvas(size, size);
-  const s = size / n;
-  for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) { g.fillStyle = (i + j) % 2 ? a : b; g.fillRect(i * s, j * s, s, s); g.strokeStyle = 'rgba(150,100,90,0.16)'; g.strokeRect(i * s, j * s, s, s); }
-  return toTexture(c);
-}
-
 /* Little sprigs on a plain ground, for wallpaper. */
 export function wallpaperTexture(size = 512) {
   const [c, g] = makeCanvas(size, size);
@@ -240,13 +232,29 @@ export function cloudTexture(seed = 1) {
 }
 
 export function moonTexture() {
-  const S = 256;
-  const [c, g] = makeCanvas(S, S);
-  const h = S / 2;
+  const [c, g] = makeCanvas(256, 256), tex = toTexture(c);
+  tex.userData = { g, lit: -1 };
+  moonPhase(tex, 1);
+  return tex;
+}
+/* Redraws the moon with this much of it lit, 0 new to 1 full, its bright side to the right. The rest stays a faint, soft grey-lilac. */
+export function moonPhase(tex, lit) {
+  if (Math.abs(lit - tex.userData.lit) < 0.01) return;
+  tex.userData.lit = lit; tex.needsUpdate = true;
+  const { g } = tex.userData, S = 256, h = S / 2;
+  g.clearRect(0, 0, S, S);
+  g.globalAlpha = 0.25 + 0.75 * lit;
   const halo = g.createRadialGradient(h, h, 30, h, h, h);
   halo.addColorStop(0, 'rgba(255,240,214,0.5)'); halo.addColorStop(0.35, 'rgba(200,190,235,0.13)'); halo.addColorStop(1, 'rgba(200,190,235,0)');
   g.fillStyle = halo; g.fillRect(0, 0, S, S);
-  g.save(); g.beginPath(); g.arc(h, h, 40, 0, Math.PI * 2); g.clip();
+  g.globalAlpha = 1;
+  if (lit < 0.99) {                                          // no halo in front of the dark side, only a breath of lilac
+    g.beginPath(); g.arc(h, h, 39.5, 0, Math.PI * 2);
+    g.globalCompositeOperation = 'destination-out'; g.fillStyle = '#000'; g.fill();
+    g.globalCompositeOperation = 'source-over'; g.fillStyle = 'rgba(178,172,214,0.1)'; g.fill();
+  }
+  g.save(); g.beginPath(); g.arc(h, h, 40, -Math.PI / 2, Math.PI / 2);
+  g.ellipse(h, h, 40 * Math.abs(1 - 2 * lit), 40, 0, Math.PI / 2, -Math.PI / 2, lit < 0.5); g.clip();
   const body = g.createRadialGradient(h - 12, h - 12, 4, h, h, 44);
   body.addColorStop(0, '#fffaf0'); body.addColorStop(1, '#f0dfc4');
   g.fillStyle = body; g.fillRect(0, 0, S, S);
@@ -256,6 +264,16 @@ export function moonTexture() {
     g.beginPath(); g.arc(h - 34 + r() * 68, h - 34 + r() * 68, 3 + r() * 9, 0, Math.PI * 2); g.fill();
   }
   g.restore();
+}
+/* A soft clay sun: a round cream face in a gentle halo, coloured by its material. */
+export function sunTexture() {
+  const [c, g] = makeCanvas(256, 256), h = 128;
+  const halo = g.createRadialGradient(h, h, 24, h, h, h);
+  halo.addColorStop(0, 'rgba(214,238,255,0.4)'); halo.addColorStop(0.4, 'rgba(196,228,255,0.09)'); halo.addColorStop(1, 'rgba(196,228,255,0)');
+  g.fillStyle = halo; g.fillRect(0, 0, 256, 256);
+  const face = g.createRadialGradient(h - 10, h - 12, 4, h, h, 36);
+  face.addColorStop(0, '#fff8e0'); face.addColorStop(0.88, '#ffe6a8'); face.addColorStop(1, 'rgba(255,238,200,0)');
+  g.fillStyle = face; g.beginPath(); g.arc(h, h, 36, 0, Math.PI * 2); g.fill();
   return toTexture(c);
 }
 
@@ -271,17 +289,6 @@ export function labelTexture(lines, { w = 512, h = 160, bg = '#f6ecdc', color = 
   return toTexture(c);
 }
 
-export function rugTexture() {
-  const S = 256;
-  const [c, g] = makeCanvas(S, S);
-  const h = S / 2;
-  const rings = [['#e9b3a3', 1], ['#f6c6b6', 0.9], ['#f8eedf', 0.74], ['#b5a3d9', 0.68], ['#f6c6b6', 0.6], ['#f8eedf', 0.3], ['#e9b3a3', 0.22]];
-  for (const [col, k] of rings) { g.fillStyle = col; g.beginPath(); g.arc(h, h, h * k, 0, Math.PI * 2); g.fill(); }
-  g.strokeStyle = 'rgba(120,80,70,0.25)'; g.lineWidth = 1;
-  for (let i = 0; i < 90; i++) { const a = (i / 90) * Math.PI * 2; g.beginPath(); g.moveTo(h + Math.cos(a) * h * 0.9, h + Math.sin(a) * h * 0.9); g.lineTo(h + Math.cos(a) * h, h + Math.sin(a) * h); g.stroke(); }
-  return toTexture(c);
-}
-
 export function envelopeTexture() {
   const [c, g] = makeCanvas(512, 352);
   g.drawImage(paperCanvas(512, { base: '#f5ead8', seed: 9 }), 0, 0, 512, 512);
@@ -293,139 +300,4 @@ export function envelopeTexture() {
   sh.addColorStop(0, 'rgba(255,255,255,0.25)'); sh.addColorStop(1, 'rgba(255,255,255,0)');
   g.fillStyle = sh; g.beginPath(); g.moveTo(4, 4); g.lineTo(256, 200); g.lineTo(508, 4); g.closePath(); g.fill();
   return toTexture(c);
-}
-
-/* ── Sample photographs ───────────────────────────────────────────────────────
-   Painted on a canvas so the project ships with no image files at all.        */
-const SCENES = [
-  { sky: ['#2b3157', '#b56a7a', '#ffc98f'], sun: ['#fff1c9', 0.5, 0.6, 0.11], ridges: ['#3c2f55', '#2a2444'], water: '#f4a88a', kind: 'sea' },
-  { sky: ['#141b3a', '#33416f', '#8e86c0'], sun: ['#fbf3df', 0.72, 0.26, 0.07], ridges: ['#5b6a98', '#3b4673', '#252c50'], kind: 'mountain', stars: true },
-  { sky: ['#101633', '#2a2f5e', '#6a4f86'], sun: null, ridges: [], kind: 'city', stars: true },
-  { sky: ['#bcd3ea', '#f7d9cf', '#fdebd3'], sun: ['#fffbe9', 0.26, 0.3, 0.08], ridges: ['#9db4cc'], water: '#a9cfe0', kind: 'beach' },
-  { sky: ['#f0b98f', '#f6d3a8', '#fbe9c6'], sun: ['#fff6da', 0.64, 0.42, 0.09], ridges: ['#b98a72', '#8f6a63', '#5d4a56'], kind: 'road' },
-  { sky: ['#3b3a73', '#8a78c2', '#f1bfc6'], sun: ['#fff0e6', 0.34, 0.52, 0.06], ridges: ['#6c62a8', '#4a427f', '#2f2a58'], kind: 'mountain', stars: true },
-];
-
-const photoCache = new Map();
-export function placeholderPhoto(index = 0, size = 720) {
-  const key = index + ':' + size;
-  if (photoCache.has(key)) return photoCache.get(key);
-  const sc = SCENES[((index % SCENES.length) + SCENES.length) % SCENES.length];
-  const [c, g] = makeCanvas(size, size);
-  const r = mulberry32(100 + index * 17);
-  const S = size;
-  const sky = g.createLinearGradient(0, 0, 0, S * 0.75);
-  sc.sky.forEach((col, i) => sky.addColorStop(i / (sc.sky.length - 1), col));
-  g.fillStyle = sky; g.fillRect(0, 0, S, S);
-  if (sc.stars) {
-    for (let i = 0; i < 70; i++) {
-      g.fillStyle = `rgba(255,250,235,${0.3 + r() * 0.7})`;
-      g.beginPath(); g.arc(r() * S, r() * S * 0.55, 0.6 + r() * 1.6, 0, Math.PI * 2); g.fill();
-    }
-  }
-  if (sc.sun) {
-    const [col, sx, sy, sr] = sc.sun;
-    const halo = g.createRadialGradient(sx * S, sy * S, 0, sx * S, sy * S, sr * S * 4);
-    halo.addColorStop(0, 'rgba(255,245,215,0.75)'); halo.addColorStop(1, 'rgba(255,245,215,0)');
-    g.fillStyle = halo; g.fillRect(0, 0, S, S);
-    g.fillStyle = col; g.beginPath(); g.arc(sx * S, sy * S, sr * S, 0, Math.PI * 2); g.fill();
-  }
-  const horizon = sc.kind === 'sea' || sc.kind === 'beach' ? 0.62 : 0.74;
-  sc.ridges.forEach((col, i) => {
-    const base = S * (horizon - 0.02 + i * 0.07), amp = S * (0.16 - i * 0.035);
-    const p1 = r() * 6, p2 = r() * 6;
-    g.fillStyle = col; g.beginPath(); g.moveTo(0, S);
-    for (let x = 0; x <= S; x += 6) {
-      const t = x / S;
-      const y = base - amp * (0.55 * Math.abs(Math.sin(t * 3.1 + p1)) + 0.3 * Math.abs(Math.sin(t * 7.3 + p2)) + 0.1 * Math.sin(t * 23));
-      g.lineTo(x, y);
-    }
-    g.lineTo(S, S); g.closePath(); g.fill();
-  });
-  if (sc.kind === 'sea' || sc.kind === 'beach') {
-    const wy = S * horizon;
-    const wg = g.createLinearGradient(0, wy, 0, S);
-    wg.addColorStop(0, sc.water); wg.addColorStop(1, sc.kind === 'sea' ? '#3a2f5c' : '#f3e2c4');
-    g.fillStyle = wg; g.fillRect(0, wy, S, S - wy);
-    for (let i = 0; i < 46; i++) {
-      const y = wy + r() * (S - wy) * (sc.kind === 'beach' ? 0.5 : 1), w = 20 + r() * 90;
-      const x = sc.sun ? sc.sun[1] * S + (r() - 0.5) * S * 0.5 : r() * S;
-      g.fillStyle = `rgba(255,244,220,${0.12 + r() * 0.3})`;
-      g.fillRect(x - w / 2, y, w, 1.5 + r() * 2);
-    }
-    if (sc.kind === 'beach') {
-      g.fillStyle = '#f6e3c5'; g.beginPath(); g.moveTo(0, S); g.lineTo(0, S * 0.84);
-      g.quadraticCurveTo(S * 0.5, S * 0.76, S, S * 0.9); g.lineTo(S, S); g.fill();
-      g.strokeStyle = 'rgba(255,255,255,0.8)'; g.lineWidth = 3;
-      g.beginPath(); g.moveTo(0, S * 0.838); g.quadraticCurveTo(S * 0.5, S * 0.756, S, S * 0.896); g.stroke();
-    }
-  }
-  if (sc.kind === 'city') {
-    for (let layer = 0; layer < 2; layer++) {
-      let x = -10;
-      while (x < S) {
-        const w = S * (0.05 + r() * 0.07), h = S * (0.18 + r() * 0.32) * (layer ? 0.72 : 1);
-        g.fillStyle = layer ? '#141833' : '#232a55';
-        g.fillRect(x, S * 0.92 - h, w, h + S);
-        for (let wy = S * 0.92 - h + 10; wy < S * 0.9; wy += 16) for (let wx = x + 6; wx < x + w - 8; wx += 12) {
-          if (r() > 0.55) { g.fillStyle = r() > 0.3 ? 'rgba(255,221,163,0.9)' : 'rgba(246,198,182,0.85)'; g.fillRect(wx, wy, 5, 7); }
-        }
-        x += w + 3;
-      }
-    }
-    g.fillStyle = '#0d1026'; g.fillRect(0, S * 0.92, S, S * 0.08);
-  }
-  if (sc.kind === 'road') {
-    g.fillStyle = '#4c3f4c'; g.beginPath();
-    g.moveTo(S * 0.36, S); g.quadraticCurveTo(S * 0.5, S * 0.84, S * 0.6, S * 0.76);
-    g.lineTo(S * 0.63, S * 0.76); g.quadraticCurveTo(S * 0.62, S * 0.86, S * 0.74, S); g.fill();
-    g.strokeStyle = 'rgba(255,236,190,0.7)'; g.setLineDash([14, 14]); g.lineWidth = 3;
-    g.beginPath(); g.moveTo(S * 0.55, S); g.quadraticCurveTo(S * 0.57, S * 0.86, S * 0.615, S * 0.765); g.stroke(); g.setLineDash([]);
-  }
-  // film grain + vignette
-  const img = g.getImageData(0, 0, S, S);
-  for (let i = 0; i < img.data.length; i += 4) {
-    const n = (r() - 0.5) * 16;
-    img.data[i] += n; img.data[i + 1] += n; img.data[i + 2] += n;
-  }
-  g.putImageData(img, 0, 0);
-  const vg = g.createRadialGradient(S / 2, S / 2, S * 0.35, S / 2, S / 2, S * 0.78);
-  vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(20,14,30,0.34)');
-  g.fillStyle = vg; g.fillRect(0, 0, S, S);
-  // honest label
-  g.font = `600 ${Math.round(S * 0.032)}px "Nunito Sans", system-ui, sans-serif`;
-  g.textAlign = 'right'; g.textBaseline = 'bottom';
-  g.fillStyle = 'rgba(255,255,255,0.78)';
-  g.fillText('SAMPLE PHOTO', S - S * 0.035, S - S * 0.03);
-  photoCache.set(key, c);
-  return c;
-}
-
-const urlCache = new Map();
-export function placeholderURL(index, size = 600) {
-  const key = index + ':' + size;
-  if (!urlCache.has(key)) urlCache.set(key, placeholderPhoto(index, size).toDataURL('image/jpeg', 0.86));
-  return urlCache.get(key);
-}
-
-/* <img> that falls back to the painted sample when src is empty or broken. */
-export function photoImg(photo, index, { size = 600, className = '' } = {}) {
-  const img = new Image();
-  img.decoding = 'async';
-  img.alt = photo.alt || photo.caption || 'Photo';
-  if (className) img.className = className;
-  const fallback = () => { img.onerror = null; img.dataset.placeholder = '1'; img.src = placeholderURL(index, size); };
-  if (photo.src) { img.onerror = fallback; img.src = photo.src; } else fallback();
-  return img;
-}
-
-/* Promise for something drawable on a canvas (image or placeholder canvas). */
-export function loadDrawable(src, index, size = 1080) {
-  return new Promise((resolve) => {
-    if (!src) return resolve({ image: placeholderPhoto(index, size), placeholder: true });
-    const img = new Image();
-    img.onload = () => resolve({ image: img, placeholder: false });
-    img.onerror = () => resolve({ image: placeholderPhoto(index, size), placeholder: true });
-    img.src = src;
-  });
 }

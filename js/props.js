@@ -1,5 +1,5 @@
-// The objects you can touch: table, instant camera, scrapbook, letter,
-// bench and mugs, telescope, and the little fireworks clearing.
+// The things around the garden. Some can be touched (scrapbook, letter, mugs, the fireworks clearing);
+// the instant camera, its table and the telescope are there to be looked at.
 import * as THREE from 'three';
 import * as TX from './textures.js';
 import { PAL, CLAY, clay, satin, brass, lit, add, group, rbox, cyl, ball, rod, turned, slab, polyShape, cutShape, roundRectPts, heartPts, puff, contact, hitBox, mergeStatic } from './kit.js';
@@ -19,9 +19,9 @@ export function buildProps(scene, world, Q) {
   const table = new THREE.Group();
   table.position.set(3.4, 0, 1.6); table.rotation.y = -0.2;
   scene.add(table);
-  const TOP = 0.84;
+  const TOP = 0.84, stand = group(table);
   {
-    const t = group(table), top = slab(polyShape(roundRectPts(2.4, 1.24, 0.26, 0, 0, 10)), 0.1, { bevel: 0.042, seg: 4 });
+    const t = stand, top = slab(polyShape(roundRectPts(2.4, 1.24, 0.26, 0, 0, 10)), 0.1, { bevel: 0.042, seg: 4 });
     top.rotateX(-Math.PI / 2);
     add(t, top, honey, { p: [0, TOP - 0.1, 0] });
     // three shallow boards inlaid in the top, enough to say "wood" without grain
@@ -53,10 +53,9 @@ export function buildProps(scene, world, Q) {
     const flame = add(lan, new THREE.SphereGeometry(0.022, 10, 10), new THREE.MeshBasicMaterial({ color: new THREE.Color(0xffd28a).multiplyScalar(3.2) }), { p: [0, 0.195, 0], s: [1, 1.7, 1], cast: false });
     // lifted clear of the lantern so it also stands in for the bulbs strung overhead
     const light = new THREE.PointLight(0xffc885, 3.4, 9, 2); light.position.set(-0.35, 0.95, 0.35); lan.add(light);
-    P.tableLight = { light, flash: 0 };
     up.push((t, dt, calm) => {
       const f = calm ? 1 : 1 + Math.sin(t * 11) * 0.04 + Math.sin(t * 23.7) * 0.03;
-      light.intensity = 3.4 * f + P.tableLight.flash;
+      light.intensity = 3.4 * f * (0.08 + 0.92 * world.glow.lamp);
       flame.scale.set(1, 1.7 * f, 1);
     });
   }
@@ -87,40 +86,20 @@ export function buildProps(scene, world, Q) {
   glass.renderOrder = 2;
   add(lens, cyl(0.03, 0.03, 0.004, 20), new THREE.MeshBasicMaterial({ color: 0x8a7fc0, transparent: true, opacity: 0.35 }), { p: [0.02, 0.124, -0.02], cast: false });
   // flash
-  const flashMat = new THREE.MeshStandardMaterial({ color: 0xf7f2e8, emissive: 0xfff4dc, emissiveIntensity: 0.12, roughness: 0.25 });
   add(body, rbox(0.17, 0.085, 0.03, 0.012), br, { p: [-0.16, 0.2, 0.14] });
-  add(body, rbox(0.145, 0.062, 0.03, 0.01), flashMat, { p: [-0.16, 0.2, 0.146], cast: false });
-  // the flash borrows the table light for a moment instead of keeping one of its own
-  const flashLight = { get intensity() { return P.tableLight.flash; }, set intensity(v) { P.tableLight.flash = v * 0.5; } };
+  add(body, rbox(0.145, 0.062, 0.03, 0.01), new THREE.MeshStandardMaterial({ color: 0xf7f2e8, emissive: 0xfff4dc, emissiveIntensity: 0.12, roughness: 0.25 }), { p: [-0.16, 0.2, 0.146], cast: false });
   // viewfinder
   add(body, rbox(0.1, 0.075, 0.03, 0.012), br, { p: [0.17, 0.2, 0.14] });
   add(body, rbox(0.075, 0.05, 0.03, 0.008), new THREE.MeshPhysicalMaterial({ color: 0x232a4a, roughness: 0.08, clearcoat: 1 }), { p: [0.17, 0.2, 0.146], cast: false });
   // shutter button (front right, on a brass collar)
   add(body, cyl(0.058, 0.058, 0.02, 28), br, { p: [0.215, -0.07, 0.2], r: [Math.PI / 2, 0, 0] });
-  const shutter = add(body, cyl(0.044, 0.046, 0.034, 28), clay(0xe8a79a, { roughness: 0.6, bumpScale: 0 }), { p: [0.215, -0.07, 0.218], r: [Math.PI / 2, 0, 0] });
-  const shutterHit = hitBox(body, 0.2, 0.2, 0.14, [0.215, -0.07, 0.24]);
+  add(body, cyl(0.044, 0.046, 0.034, 28), clay(0xe8a79a, { roughness: 0.6, bumpScale: 0 }), { p: [0.215, -0.07, 0.218], r: [Math.PI / 2, 0, 0] });
   // print slot on top + lugs + dial
   add(body, rbox(0.4, 0.012, 0.03, 0.004), dark, { p: [0, 0.262, -0.07], cast: false });
   for (const s of [-1, 1]) add(body, new THREE.TorusGeometry(0.022, 0.006, 6, 14), br, { p: [s * 0.32, 0.08, 0], r: [0, Math.PI / 2, 0] });
   add(body, cyl(0.04, 0.04, 0.018, 20), br, { p: [0.2, 0.268, 0.03] });
   add(body, rbox(0.08, 0.03, 0.004, 0.002), dark, { p: [0.19, 0.07, 0.196], cast: false });
   for (const sx of [-1, 1]) for (const sz of [-1, 1]) add(body, cyl(0.03, 0.03, 0.02, 12), dark, { p: [sx * 0.24, -0.178, sz * 0.12] });
-
-  // the print that rises from the slot
-  const [pc, px] = TX.makeCanvas(256, 308);
-  const printTex = new THREE.CanvasTexture(pc); printTex.colorSpace = THREE.SRGBColorSpace;
-  function paintPrint(image = null) {
-    px.drawImage(TX.paperCanvas(256, { base: '#f7f1e6' }), 0, 0, 256, 308);
-    px.fillStyle = '#2b2a2f'; px.fillRect(18, 18, 220, 220);
-    if (image) { px.globalAlpha = 0.16; px.drawImage(image, 18, 18, 220, 220); px.globalAlpha = 1; }
-    printTex.needsUpdate = true;
-  }
-  paintPrint();
-  const print = add(body, new THREE.PlaneGeometry(0.34, 0.41), new THREE.MeshStandardMaterial({ map: printTex, roughness: 0.8, side: THREE.DoubleSide }), { p: [0, 0.04, -0.07], cast: false });
-  print.visible = false;
-
-  const camHit = hitBox(cam, 0.8, 0.62, 0.6, [0, 0.26, 0.02]);
-  P.camera = { group: cam, body, shutter, shutterHit, flashMat, flashLight, print, paintPrint, shutterRest: shutter.position.z };
 
   /* ── Scrapbook ──────────────────────────────────────────────────────────── */
   const book = new THREE.Group();
@@ -202,7 +181,7 @@ export function buildProps(scene, world, Q) {
     return m;
   }
   const mugA = mug(0xf2aebb, -1), mugB = mug(0xb9a8e2, 1);
-  const mugs = new THREE.Group(); mugs.position.set(0.22, 0.527, 0); bench.add(mugs);
+  const mugs = new THREE.Group(); mugs.position.set(0, 0.527, 0.03); bench.add(mugs);          // in the middle, with room for someone on either side
   mugA.position.set(-0.115, 0, 0.02); mugB.position.set(0.115, 0, -0.01);
   mugs.add(mugA, mugB);
   const mugsHit = hitBox(mugs, 0.6, 0.42, 0.42, [0, 0.14, 0]);
@@ -222,7 +201,7 @@ export function buildProps(scene, world, Q) {
     }
     add(base, turned([[0, 0.2], [0.07, 0.19], [0.1, 0.12], [0.11, 0.03], [0.07, 0]], 20), butter, { p: [0, 1.2, 0] });
     const tube = group(tele, [0, 1.45, 0]);
-    tube.quaternion.setFromUnitVectors(V(0, 1, 0), world.constellation.dir.clone());
+    tube.quaternion.setFromUnitVectors(V(0, 1, 0), world.skyward);
     // one plump, toy-like barrel with soft bands
     add(tube, turned([[0, -0.42], [0.08, -0.42], [0.105, -0.38], [0.11, -0.1], [0.125, 0.12], [0.128, 0.42]], 28, 36), lavender);
     add(tube, turned([[0.125, 0.4], [0.165, 0.42], [0.175, 0.5], [0.178, 0.7], [0.165, 0.76], [0.135, 0.755], [0.13, 0.7]], 30, 30), pink);
@@ -234,7 +213,6 @@ export function buildProps(scene, world, Q) {
     mergeStatic(base); mergeStatic(tube);
     contact(tele, 1.9, 1.9, { strength: 0.6 });
   }
-  const teleHit = hitBox(tele, 1.0, 2.3, 1.0, [0, 1.15, 0]);
 
   /* ── Fireworks clearing ─────────────────────────────────────────────────── */
   const launch = new THREE.Group();
@@ -259,7 +237,7 @@ export function buildProps(scene, world, Q) {
       add(launch, cyl(0.065, 0.065, 0.56, 16), tubeMat, { p: [x, 0.27, z], r: [rx, 0, rz] });
       add(launch, cyl(0.05, 0.05, 0.02, 16), dark, { p: [x - rz * 0.28, 0.552, z + rx * 0.28], r: [rx, 0, rz], cast: false });
     });
-    // the jar where the fallen star rests
+    // a jar with a little star in it
     const jar = new THREE.Group(); jar.position.set(-0.1, 0, 0.55); launch.add(jar);
     add(jar, cyl(0.12, 0.12, 0.26, 20), new THREE.MeshPhysicalMaterial({ color: 0xdfe8ff, transparent: true, opacity: 0.2, roughness: 0.05 }), { p: [0, 0.13, 0], cast: false });
     add(jar, cyl(0.095, 0.11, 0.03, 20), br, { p: [0, 0.275, 0] });
@@ -268,17 +246,11 @@ export function buildProps(scene, world, Q) {
     halo.position.set(0, 0.13, 0); halo.scale.setScalar(0.9); jar.add(halo);
     const pool = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 2.6), new THREE.MeshBasicMaterial({ map: TX.glowTexture(), color: 0xffc98a, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending }));
     pool.rotation.x = -Math.PI / 2; pool.position.y = 0.04; jar.add(pool);
-    let glow = 0;
-    P.starJar = {
-      setGlow(k) { glow = k; },
-      get glow() { return glow; },
-      worldPos: () => jar.localToWorld(V(0, 0.13, 0)),
-    };
     up.push((t, dt, calm) => {
       const pulse = calm ? 1 : 0.9 + 0.1 * Math.sin(t * 2.2);
-      core.material.color.set(0xffe2a6).multiplyScalar(0.02 + glow * 3.2 * pulse);
-      halo.material.opacity = glow * 0.85 * pulse;
-      pool.material.opacity = glow * 0.42 * pulse;
+      core.material.color.set(0xffe2a6).multiplyScalar(0.02 + 3.2 * pulse);
+      halo.material.opacity = 0.85 * pulse;
+      pool.material.opacity = 0.42 * pulse;
       if (!calm) core.rotation.y = t * 0.6;
     });
     // little sign
@@ -303,10 +275,6 @@ export function buildProps(scene, world, Q) {
   const A = world.anchors;
   const wp = (obj, x, y, z) => obj.localToWorld(V(x, y, z));
   A.table = wp(table, 0, TOP + 0.15, 0);
-  A.camera = wp(cam, 0, 0.24, 0);
-  A.cameraFront = wp(cam, 0.05, 0.42, 1.75);
-  A.cameraHot = wp(cam, 0, 0.62, 0);
-  A.shutter = wp(body, 0.215, -0.07, 0.26);
   A.book = wp(book, 0, 0.12, 0);
   A.bookHot = wp(book, 0, 0.3, 0);
   A.letter = wp(letter, 0, 0.2, 0.05);
@@ -314,23 +282,18 @@ export function buildProps(scene, world, Q) {
   A.mugs = wp(mugs, 0, 0.1, 0);
   A.mugsHot = wp(mugs, 0, 0.36, 0);
   A.bench = wp(bench, 0, 0.6, 0);
-  A.telescope = wp(tele, 0, 1.45, 0);
-  A.telescopeHot = wp(tele, 0, 2.05, 0);
   A.launch = wp(launch, 0, 0.55, 0);
   A.launchHot = wp(launch, 0, 1.1, 0);
   A.tableFront = wp(table, 0, 0, 1).sub(wp(table, 0, 0, 0)).normalize();
 
-  P.table = table;
+  Object.assign(P, { table, bench, telescope: tele, launch });
+  P.scenery = { stand, objects: [cam, tele] };              // not touchable, but solid: nothing is touched through them
   P.interactables.push(
-    { id: 'booth', group: cam, hit: camHit, anchor: A.cameraHot, label: 'Our Little Polaroid Booth' },
     { id: 'scrapbook', group: book, hit: bookHit, anchor: A.bookHot, label: "The Places We've Been" },
     { id: 'letter', group: letter, hit: letterHit, anchor: A.letterHot, label: 'A Letter for 2027' },
     { id: 'wish', group: launch, hit: launchHit, anchor: A.launchHot, label: 'Make a Wish, Light the Sky', still: true },
-    { id: 'cottage', group: world.cottage.group, hit: world.cottage.hit, anchor: A.cottage, label: 'Step inside', still: true },
+    { id: 'cottage', group: world.cottage.group, hit: world.cottage.hit, anchor: A.cottage, label: 'Step inside', still: true, glow: (k) => world.cottage.setDoor(k * 0.16) },
     { id: 'mugs', group: mugs, hit: mugsHit, anchor: A.mugsHot, label: 'Two mugs', subtle: true, modes: ['world', 'bench'] },
-    { id: 'telescope', group: tele, hit: teleHit, anchor: A.telescopeHot, label: 'Telescope', subtle: true, still: true },
-    { id: 'frame', group: world.cottage.frame, hit: world.cottage.frameHit, anchor: A.frame, label: 'An empty frame', mode: 'inside', still: true },
-    { id: 'shutter', group: null, hit: shutterHit, anchor: A.shutter, label: 'Shutter button', mode: 'booth', noHotspot: true },
   );
   world.secretStars.forEach((s, i) => P.interactables.push({ id: 'star' + i, group: null, hit: s.hit, anchor: s.anchor, label: 'A bright star', secret: true, star: s, index: i }));
   return P;

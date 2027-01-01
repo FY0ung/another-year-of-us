@@ -37,8 +37,10 @@ export class Fireworks {
     geo.setAttribute('aSize', new THREE.BufferAttribute(this.size, 1).setUsage(THREE.DynamicDrawUsage));
     geo.setDrawRange(0, 0);
     this.material = new THREE.ShaderMaterial({
-      transparent: true, depthWrite: false, depthTest: true, blending: THREE.AdditiveBlending, fog: false,
-      uniforms: { uScale: { value: 600 } },
+      transparent: true, depthWrite: false, depthTest: true, fog: false,
+      // at night sparks only add light (alpha 0); by day they also cover the bright sky behind them, or they would vanish into it
+      blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor,
+      uniforms: { uScale: { value: 600 }, uDay: { value: 0 } },
       vertexShader: `attribute vec3 aColor; attribute float aSize; uniform float uScale; varying vec3 vC;
         void main(){
           vC = aColor;
@@ -46,11 +48,13 @@ export class Fireworks {
           gl_PointSize = clamp(aSize * uScale / -mv.z, 1.0, 96.0);
           gl_Position = projectionMatrix * mv;
         }`,
-      fragmentShader: `varying vec3 vC;
+      fragmentShader: `varying vec3 vC; uniform float uDay;
         void main(){
           float d = length(gl_PointCoord - 0.5);
           float core = smoothstep(0.5, 0.0, d);
-          gl_FragColor = vec4(vC * (pow(core, 2.2) + 0.25 * core), 1.0);
+          float bright = min(1.0, max(vC.r, max(vC.g, vC.b))), cover = smoothstep(0.0, 0.3, core) * bright;
+          vec3 byDay = vC / max(bright, 0.001) * cover;                      // a dying spark turns clear, not dark
+          gl_FragColor = vec4(mix(vC * (pow(core, 2.2) + 0.25 * core), byDay, uDay), cover * uDay);
         }`,
     });
     this.points = new THREE.Points(geo, this.material);
@@ -70,6 +74,9 @@ export class Fireworks {
   setViewport(heightPx, fovDeg) {
     this.material.uniforms.uScale.value = heightPx / (2 * Math.tan(THREE.MathUtils.degToRad(fovDeg) / 2));
   }
+
+  /* 0 at night, 1 in full daylight. */
+  setSky(day) { this.material.uniforms.uDay.value = day; }
 
   get active() { return this.count > 0 || this.rockets.length > 0 || this.pending.length > 0; }
 
@@ -95,7 +102,7 @@ export class Fireworks {
     }
   }
 
-  /* A single ember, used for the falling star's tail. */
+  /* A single ember, used for the wish star's tail. */
   ember(p, color = 0xffe2a6, spread = 0.2, size = 0.3, life = 1.2) {
     const c = C(color, 1.8);
     this.emit(p.x + rand(-spread, spread), p.y + rand(-spread, spread), p.z + rand(-spread, spread),

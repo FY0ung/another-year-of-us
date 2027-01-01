@@ -1,17 +1,16 @@
 /* ─────────────────────────────────────────────────────────────────────────────
    ACROSS THE STARS — everything you'd want to personalise lives in this file.
 
-   Photos:  drop image files in  assets/photos/  and set  src: 'assets/photos/your-file.jpg'
-            Leave src empty ('') to keep the painted sample placeholder.
-            A wrong path never breaks anything; the placeholder simply comes back.
-   Text:    every line the visitor reads is below. Change it freely.
+   Every line the visitor reads is below. Change it freely.
+   Memories and their photos are in  js/memories.js .
    ───────────────────────────────────────────────────────────────────────────── */
 
 export const CONFIG = {
 
   /* Two places, one sky ---------------------------------------------------- */
   places: {
-    home: { country: 'Thailand',  city: 'Bangkok', timeZone: 'Asia/Bangkok' },
+    // `lat` and `lon` place the sun and moon: the little world's sky is Bangkok's, for both of you.
+    home: { country: 'Thailand',  city: 'Bangkok', timeZone: 'Asia/Bangkok', lat: 13.7563, lon: 100.5018 },
     // Townsville, Queensland keeps Brisbane time: UTC+10 all year, no daylight saving.
     // `city` is the name shown on screen; `timeZone` is the IANA zone the clocks are calculated from.
     away: { country: 'Australia', city: 'Townsville', timeZone: 'Australia/Brisbane' },
@@ -21,26 +20,6 @@ export const CONFIG = {
     year: 2027,
     countdownFollows: 'home',          // 'home' or 'away': which midnight the countdown starts on
   },
-
-  /* Chapter 01: the invitation -------------------------------------------- */
-  intro: {
-    lines: [
-      "Even when we're miles apart...",
-      "We're still under the same sky.",
-      'Welcome to our little New Year.',
-    ],
-    button: 'Enter Our World',
-  },
-
-  /* Chapter 03: photos offered in the Polaroid booth ---------------------- */
-  photos: [
-    { id: 'p1', src: '', caption: 'the day we got lost on purpose', alt: 'Sample photo: sunset over the sea' },
-    { id: 'p2', src: '', caption: 'you, laughing at nothing',       alt: 'Sample photo: mountains under a moon' },
-    { id: 'p3', src: '', caption: 'our favourite kind of evening',  alt: 'Sample photo: city lights at night' },
-    { id: 'p4', src: '', caption: 'one more day, please',           alt: 'Sample photo: a pastel beach' },
-    { id: 'p5', src: '', caption: 'the long way home',              alt: 'Sample photo: a road through hills' },
-    { id: 'p6', src: '', caption: 'same sky, different window',     alt: 'Sample photo: a lavender dusk' },
-  ],
 
   /* Chapter 04: the scrapbook ----------------------------------------------
      The memories themselves (dates, captions, photos) live in js/memories.js. */
@@ -81,8 +60,18 @@ export const CONFIG = {
     ],
     signoff: 'Happy New Year, my love.',
     closing: "Here's to another year of us.",
-    lockedNote: "This one is sealed for now. It opens once you've wandered through the scrapbook and sent a wish into the sky.",
   },
+
+  /* Inside the cottage ------------------------------------------------------ */
+  house: {
+    living: 'Our Living Room',
+    bedroom: 'Our Bedroom',
+    gaming: 'Our Gaming Room',
+    kitchen: 'Our Little Kitchen',
+  },
+
+  /* The two of us in the garden: what a screen reader and the keyboard call them */
+  people: { me: 'The one with the glasses', love: 'The one with the wavy hair' },
 
   /* Little details ---------------------------------------------------------- */
   nextAdventure: {
@@ -91,10 +80,6 @@ export const CONFIG = {
   },
 
   surprises: {
-    constellation: {
-      name: 'The Two of Us',
-      note: 'Two bright stars, a long way apart, and one line that joins them.',
-    },
     toast: 'Cheers. To us, and to every time zone in between.',
     stars: [
       'You found the first star. It has been keeping an eye on you for me.',
@@ -106,12 +91,12 @@ export const CONFIG = {
   /* Sound --------------------------------------------------------------------
      All sound is synthesised in the browser, so nothing needs to be downloaded.
      To use your own recordings, put files in assets/audio/ and list them here,
-     for example  shutter: 'assets/audio/shutter.mp3'. Missing files fall back
+     for example  page: 'assets/audio/page.mp3'. Missing files fall back
      to the built-in sound, and if audio is unavailable everything stays silent. */
   audio: {
     volume: 0.8,
     files: {
-      // shutter: '', print: '', page: '', envelope: '', firework: '',
+      // page: '', envelope: '', firework: '',
     },
   },
 };
